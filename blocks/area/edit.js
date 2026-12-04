@@ -34,6 +34,15 @@
 				E.text( E.__( 'Banner placeholder label (shown until a picture is chosen)' ), a.imageLabel, function ( v ) { set( { imageLabel: v } ); } ),
 				E.text( E.__( 'Introduction' ), a.intro, function ( v ) { set( { intro: v } ); }, { multiline: true, rows: 6 } ),
 				E.text( E.__( 'Booking code to quote (shown under hotels that have no offer line)' ), a.quoteCode, function ( v ) { set( { quoteCode: v } ); } ),
+				E.choice(
+					E.__( 'Cards' ),
+					a.layout || 'carousel',
+					[
+						{ label: E.__( 'In a row that swipes on a phone' ), value: 'carousel' },
+						{ label: E.__( 'In a grid' ), value: 'grid' },
+					],
+					function ( v ) { set( { layout: v } ); }
+				),
 				E.text( E.__( 'Button words' ), a.bookLabel, function ( v ) { set( { bookLabel: v } ); }, { placeholder: 'BOOK' } ),
 				E.list( {
 					label: E.__( 'Hotels' ),

@@ -58,6 +58,7 @@ if ( '' === $brodfest_name ) {
 			'quote_code' => brodfest_attr( $attributes, 'quoteCode' ),
 			'level'      => $brodfest_level + 1,
 			'book'       => brodfest_attr( $attributes, 'bookLabel' ),
+			'layout'     => brodfest_attr( $attributes, 'layout' ),
 		)
 	);
 	?>

@@ -235,3 +235,51 @@
     display: flex;
   }
 }
+
+/* ---- Invite (V5.01): cards in a grid, a hotspots picture, headings lists -- */
+
+/* A grid does not swipe: the cards wrap onto rows, centred, with no dots. */
+.bf-cards--grid .bf-cards__track {
+  width: auto;
+  max-width: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow: visible;
+  row-gap: calc(80 * var(--u));
+}
+
+/* A card with both a Book and an Info link stacks them. */
+.bf-card .bf-button--info {
+  margin-top: calc(20 * var(--u));
+}
+
+.bf-category .bf-banner {
+  margin-inline: auto;
+}
+
+.bf-headings {
+  padding: calc(89 * var(--u)) var(--bf-text-gutter) 0;
+  text-align: center;
+}
+
+.bf-headings__list {
+  list-style: none;
+  margin: calc(40 * var(--u)) 0 0;
+  padding: 0;
+}
+
+.bf-headings__item {
+  font-family: var(--font-heading, "futura-pt", "Jost", "Futura", sans-serif);
+  font-size: var(--text-30, calc(30 * var(--u)));
+  letter-spacing: var(--track-wide);
+  line-height: 1.85;
+}
+
+@media (min-width: 1024px) {
+  .bf-cards--grid .bf-cards__track {
+    max-width: calc(100% - 36 * var(--u));
+    margin: 0 auto;
+    padding: 0;
+    column-gap: calc(92 * var(--u));
+  }
+}

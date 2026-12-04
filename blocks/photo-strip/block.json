@@ -5,7 +5,7 @@
 	"title": "Photo strip",
 	"category": "brodfest",
 	"icon": "format-image",
-	"description": "One wide photo across the page, with its alt text.",
+	"description": "A wide photo across the page, or a strip of up to five pictures side by side, each with its alt text.",
 	"keywords": [
 		"photo",
 		"strip",
@@ -28,6 +28,13 @@
 		"imageDecorative": {
 			"type": "boolean",
 			"default": false
+		},
+		"images": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "object"
+			}
 		}
 	},
 	"supports": {

@@ -23,9 +23,11 @@ The saved page holds only each block's name and attributes (`"save": null`), so
 fixing a render file fixes every page already built.
 
 Blocks: `opening`, `hero-video`, `home-lettering` (holds `add-to-calendar`),
-`text-section`, `photo-strip`, `story-banner`, `feature-image`, `map`, `area`
-(hotels are a list), `category` (places are a list), `rsvp-form`, `site-header`,
-`site-footer`. The header and footer are drawn by the plugin on every page.
+`text-section`, `photo-strip` (up to five pictures, a list), `story-banner`,
+`feature-image`, `map` (area pins are a list), `area` (hotels are a list, in a row or
+a grid), `category` (the Hotspots group: a picture, an introduction and places as a
+list, each with a Book and an Info link), `heading-list` (a title and a list of
+headings), `rsvp-form`, `site-header`, `site-footer`. The header and footer are drawn by the plugin on every page.
 
 ## Lists, images and headings
 

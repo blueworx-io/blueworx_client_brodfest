@@ -128,3 +128,40 @@ body.brodfest .bf-story-banner svg {
     object-fit: cover;
   }
 }
+
+/* ---- Invite (V5.01): the five-picture strip and the map's pins ----------- */
+
+/* A strip of several pictures: they share the width, side by side. */
+.bf-strip--many {
+  display: flex;
+}
+
+.bf-strip--many img {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* The area pins sit on the map as a share of its width and height. */
+.bf-map--pinned {
+  position: relative;
+}
+
+.bf-map__pins {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bf-map__pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--bf-gold);
+  font-family: var(--font-heading, "futura-pt", "Jost", "Futura", sans-serif);
+  font-size: var(--text-20, calc(20 * var(--u)));
+  letter-spacing: var(--track-wide);
+  white-space: nowrap;
+}
+
+.bf-map__pin a {
+  color: inherit;
+}

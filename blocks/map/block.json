@@ -5,7 +5,7 @@
 	"title": "Map",
 	"category": "brodfest",
 	"icon": "location-alt",
-	"description": "The map: a wide picture for desktop and a squarer one for mobile, with one alt text. Until pictures are chosen, the box shows its placeholder label.",
+	"description": "The map: a wide picture for desktop and a squarer one for mobile, with one alt text, and pins for the areas. Until pictures are chosen, the box shows its placeholder label.",
 	"keywords": [
 		"map",
 		"ibiza"
@@ -55,6 +55,13 @@
 		"placeholderLabel": {
 			"type": "string",
 			"default": ""
+		},
+		"pins": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "object"
+			}
 		}
 	},
 	"supports": {

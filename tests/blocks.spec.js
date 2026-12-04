@@ -20,6 +20,7 @@ const SECTION_BLOCKS = [
   'area',
   'category',
   'feature-image',
+  'heading-list',
   'hero-video',
   'home-lettering',
   'map',
@@ -436,4 +437,115 @@ test('a revision made before the live site was switched cannot be restored over 
   } finally {
     await chooseSite(page, 'Save the Date');
   }
+});
+
+// The V5.01 Invite sections (card 14): the lists and links the design asks for.
+test('the photo strip is a list of up to five pictures, each with alt text', async ({ page }) => {
+  const api = await restFor(page);
+  const pic = (n, extra = {}) => ({ image: `https://example.com/${n}.jpg`, imageAlt: `Picture ${n}`, ...extra });
+
+  const five = await api.render('photo-strip', { images: [1, 2, 3, 4, 5].map((n) => pic(n)) });
+  expect((five.match(/<img /g) || []).length).toBe(5);
+  expect(five).toContain('alt="Picture 3"');
+
+  // A sixth is never drawn, and a decorative picture has empty alt text.
+  const six = await api.render('photo-strip', { images: [1, 2, 3, 4, 5, 6].map((n) => pic(n, n === 2 ? { imageDecorative: true } : {})) });
+  expect((six.match(/<img /g) || []).length).toBe(5);
+  expect(six).not.toContain('Picture 2');
+  expect(six).not.toContain('Picture 6');
+
+  // A list with no pictures in it draws nothing; the old single picture still works.
+  expect((await api.render('photo-strip', { images: [{ image: '' }] })).trim()).toBe('');
+  expect(await api.render('photo-strip', { image: 'https://example.com/a.jpg', imageAlt: 'Old strip' })).toContain('alt="Old strip"');
+});
+
+test('an area can show its hotels in a grid, with a Book link and a discount line', async ({ page }) => {
+  const api = await restFor(page);
+  const hotels = [
+    { name: 'HOTEL ONE', text: 'Words', url: 'https://example.com/1', offer: 'Up to 25% off' },
+    { name: 'HOTEL TWO', text: 'Words', url: 'https://example.com/2' },
+  ];
+
+  const grid = await api.render('area', { name: 'CALA LLONGA', layout: 'grid', hotels });
+  expect(grid).toContain('bf-cards--grid');
+  // A grid does not swipe and has no dots.
+  expect(grid).not.toContain('data-bf-carousel');
+  expect(grid).not.toContain('bf-cards__dots');
+  expect(grid).toContain('Up to 25% off');
+  expect(grid).toContain('href="https://example.com/1"');
+
+  // The Save the Date's row that swipes is the default.
+  const row = await api.render('area', { name: 'CALA LLONGA', hotels });
+  expect(row).toContain('data-bf-carousel');
+  expect(row).not.toContain('bf-cards--grid');
+});
+
+test('a hotspots group has a picture, an introduction and cards with Book and Info links', async ({ page }) => {
+  const api = await restFor(page);
+  const out = await api.render('category', {
+    name: 'BEACH CLUBS',
+    layout: 'grid',
+    image: 'https://example.com/b.jpg',
+    imageAlt: 'A beach club at dusk',
+    intro: 'Where to spend the day.',
+    places: [
+      { name: 'ONE', text: 'Words', url: 'https://example.com/book', infoUrl: 'https://example.com/info' },
+      { name: 'TWO', text: 'Words', infoUrl: 'https://example.com/info-two' },
+      { name: 'THREE', text: 'Words', url: 'https://example.com/book-three' },
+    ],
+  });
+  expect(out).toContain('alt="A beach club at dusk"');
+  expect(out).toContain('Where to spend the day.');
+  expect(out).toContain('bf-cards--grid');
+  expect(out).toContain('href="https://example.com/book"');
+  expect(out).toContain('href="https://example.com/info"');
+  // Each link only shows when it has an address.
+  expect((out.match(/>\s*BOOK\s*</g) || []).length).toBe(2);
+  expect((out.match(/>\s*INFO\s*</g) || []).length).toBe(2);
+
+  // A group with no picture or introduction still draws its name and cards.
+  const plain = await api.render('category', { name: 'RESTAURANTS', places: [{ name: 'ONE', text: 'Words' }] });
+  expect(plain).not.toContain('bf-banner');
+  expect(plain).toContain('RESTAURANTS');
+});
+
+test('the headings list is a title and a list of headings, each linking only when it has an address', async ({ page }) => {
+  const api = await restFor(page);
+  const out = await api.render('heading-list', {
+    name: 'BEACHES',
+    items: [{ name: 'CALA COMTE', url: 'https://example.com/c' }, { name: 'SALINAS' }, { name: '' }],
+  });
+  expect(out).toContain('<h2');
+  expect(out).toContain('BEACHES');
+  expect((out.match(/<li/g) || []).length).toBe(2);
+  expect(out).toContain('href="https://example.com/c"');
+  expect((out.match(/<a /g) || []).length).toBe(1);
+
+  expect((await api.render('heading-list', { name: '', items: [{ name: 'X' }] })).trim()).toBe('');
+  // With no headings only the title shows.
+  expect(await api.render('heading-list', { name: 'ACTIVITIES', items: [] })).not.toContain('<ul');
+});
+
+test('the map has pins for the areas, each a link with its name', async ({ page }) => {
+  const api = await restFor(page);
+  const out = await api.render('map', {
+    imageDesktop: 'https://example.com/d.png',
+    alt: 'Map of Ibiza',
+    pins: [
+      { name: 'TALAMANCA', x: 40, y: 55, url: '#talamanca' },
+      { name: 'CALA LLONGA', x: 70, y: 30, url: '#cala-llonga' },
+      { name: 'NOWHERE', x: 10, y: 10, url: '' },
+    ],
+  });
+  expect(out).toContain('href="#talamanca"');
+  expect(out).toContain('left:40%');
+  expect(out).toContain('top:55%');
+  expect(out).toContain('CALA LLONGA');
+  // A pin without a link is a label, not a link.
+  expect(out).toContain('NOWHERE');
+  expect((out.match(/<a /g) || []).length).toBe(2);
+  // Positions stay inside the map.
+  const wild = await api.render('map', { imageDesktop: 'https://example.com/d.png', alt: 'Map', pins: [{ name: 'A', x: 250, y: -5 }] });
+  expect(wild).toContain('left:100%');
+  expect(wild).toContain('top:0%');
 });

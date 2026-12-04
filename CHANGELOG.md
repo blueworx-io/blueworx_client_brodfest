@@ -5,6 +5,21 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-12-04
+
+### Added
+
+- Section building blocks for the Invite's V5.01 design. Nothing on the live site or on the Invite's existing pages changes: the Invite's pages themselves are not rebuilt yet (see the note below).
+  - The photo strip can hold five pictures side by side, each with its own alt text (the single wide photo still works).
+  - An area's hotel cards, and a Hotspots group's cards, can sit in a grid instead of a row that swipes.
+  - A Hotspots group (the old "Recommendations" section, renamed) can have a picture and an introduction, and each card can have a Book link and an Info link; each shows only when it has an address.
+  - A new Headings list section: a title and a plain list of headings, for beaches, activities and landmarks.
+  - The map can have pins for the areas, each a link to its section.
+
+### Not done yet
+
+- The Invite's own pages, the invite video, the "05.06.27 INVITATION" lettering, the gold shapes artwork, the glowing map and the header and footer have not been changed: they need Mark's signed-off V5.01 design file and pictures.
+
 ## [0.17.6] - 2026-12-01
 
 ### Changed

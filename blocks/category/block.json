@@ -2,10 +2,10 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "brodfest/category",
-	"title": "Recommendations section",
+	"title": "Hotspots section",
 	"category": "brodfest",
 	"icon": "star-filled",
-	"description": "A group of recommendations (beach clubs, restaurants…): its name and a row of places that swipes on a phone.",
+	"description": "A group of hotspots (beach clubs, restaurants, nightclubs…): its name, an optional picture and introduction, and its places as cards that swipe on a phone or sit in a grid, each with a Book and an Info link.",
 	"keywords": [
 		"recommendations",
 		"places",
@@ -23,6 +23,34 @@
 			"default": 2
 		},
 		"bookLabel": {
+			"type": "string",
+			"default": ""
+		},
+		"layout": {
+			"type": "string",
+			"default": "carousel"
+		},
+		"image": {
+			"type": "string",
+			"default": ""
+		},
+		"imageId": {
+			"type": "integer",
+			"default": 0
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"imageDecorative": {
+			"type": "boolean",
+			"default": false
+		},
+		"intro": {
+			"type": "string",
+			"default": ""
+		},
+		"infoLabel": {
 			"type": "string",
 			"default": ""
 		},
