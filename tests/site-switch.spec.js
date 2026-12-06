@@ -2,6 +2,7 @@
 // before the whole switch is done, nothing is lost, and an interrupted switch or
 // setup is finished later. Faults are made by tests/fixtures/switch-faults.php.
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 import { loginQuietly } from './helpers/wp.js';
 import { fault, installFaults, removeFaults, report } from './helpers/switch.js';
@@ -613,6 +614,28 @@ test('a title changed again by every write is still renamed once the changing st
   } finally {
     await admin.act('alterTitleEveryWrite', 0);
     await admin.act('setPost', { id: hotList.id, title: hotList.title.raw, content: fresh });
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+  }
+});
+
+test('a retry noted by the previous revision (post id => md5) is still finished after the update', async ({ page }) => {
+  const admin = await adminFor(page);
+  const celebrate = await admin.held('Celebrate');
+  const freshCelebrate = celebrate.content.raw;
+  // What a database change left on the page, as the earlier revision recorded it.
+  const altered = BEFORE('celebrate') + 'ALTERED';
+
+  try {
+    await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: altered });
+    await admin.act('setOption', { name: 'brodfest_invite_v601_left', value: { [celebrate.id]: createHash('md5').update(altered).digest('hex') } });
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+
+    expect((await admin.held('Celebrate')).content.raw, 'the pending page is finished').toBe(freshCelebrate);
+    expect((await admin.act('getOption', 'brodfest_invite_v601_left')).value, 'nothing left over').toBeFalsy();
+  } finally {
+    await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: freshCelebrate });
     await admin.act('resetInviteRefresh');
     await page.request.get('/');
   }

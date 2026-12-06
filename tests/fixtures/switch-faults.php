@@ -277,6 +277,9 @@ add_action(
 								$pdo->exec( "CREATE TRIGGER brodfest_alter_title_again AFTER UPDATE OF post_title ON {$wpdb->posts} WHEN NEW.ID = " . (int) $value . " BEGIN UPDATE {$wpdb->posts} SET post_title = NEW.post_title || ' ALTERED' WHERE ID = NEW.ID; END" );
 							}
 							break;
+						case 'setOption':
+							update_option( (string) $value['name'], $value['value'], false );
+							break;
 						case 'getOption':
 							return array( 'value' => get_option( (string) $value ) );
 						case 'restoreNonce':

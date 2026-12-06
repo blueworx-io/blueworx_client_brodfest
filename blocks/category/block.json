@@ -5,7 +5,7 @@
 	"title": "Recommendations section",
 	"category": "brodfest",
 	"icon": "star-filled",
-	"description": "The old Recommendations section, kept so a page that already holds one still draws. It is no longer offered for new pages: use Venue group.",
+	"description": "The old Recommendations (Hotspots) section, kept so a page that already holds one still draws, with its picture, introduction, Info links and grid. It is no longer offered for new pages: use Venue group.",
 	"keywords": [
 		"recommendations",
 		"places",
@@ -23,6 +23,34 @@
 			"default": 2
 		},
 		"bookLabel": {
+			"type": "string",
+			"default": ""
+		},
+		"layout": {
+			"type": "string",
+			"default": "carousel"
+		},
+		"image": {
+			"type": "string",
+			"default": ""
+		},
+		"imageId": {
+			"type": "integer",
+			"default": 0
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"imageDecorative": {
+			"type": "boolean",
+			"default": false
+		},
+		"intro": {
+			"type": "string",
+			"default": ""
+		},
+		"infoLabel": {
 			"type": "string",
 			"default": ""
 		},

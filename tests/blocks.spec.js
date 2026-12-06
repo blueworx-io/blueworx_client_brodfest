@@ -488,6 +488,24 @@ test('a venue group has a label, an optional introduction and venue cards with n
   expect((await api.render('venue-group', {})).trim()).toBe('');
 });
 
+test('a saved Hotspots section still shows its picture, introduction, Info links and grid', async ({ page }) => {
+  const api = await restFor(page);
+  const out = await api.render('category', {
+    name: 'Beach clubs',
+    image: 'https://example.com/b.jpg',
+    imageAlt: 'The beach',
+    intro: 'Where we spend the day.',
+    layout: 'grid',
+    infoLabel: 'MORE',
+    places: [{ name: 'BLUE MARLIN', text: 'On the sand.', url: 'https://example.com/book', infoUrl: 'https://example.com/info' }],
+  });
+  expect(out).toContain('alt="The beach"');
+  expect(out).toContain('Where we spend the day.');
+  expect(out).toContain('bf-cards--grid');
+  expect(out).toContain('bf-button--info');
+  expect(out).toContain('MORE');
+});
+
 test('a text block is paragraphs only, and draws nothing when empty', async ({ page }) => {
   const api = await restFor(page);
   const out = await api.render('text-block', { paragraphs: ['First words.', '', 'The Brodfest tip: book ahead.'] });

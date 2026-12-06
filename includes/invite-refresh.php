@@ -63,10 +63,32 @@ const BRODFEST_INVITE_REFRESH_LEFT_OPTION = 'brodfest_invite_v601_left';
  * @return array[]
  */
 function brodfest_refresh_leftovers() {
-	$left = (array) get_option( BRODFEST_INVITE_REFRESH_LEFT_OPTION, array() );
+	$left    = (array) get_option( BRODFEST_INVITE_REFRESH_LEFT_OPTION, array() );
+	$content = (array) ( $left['content'] ?? array() );
+
+	// An earlier revision kept these as post id => md5 of the blocks left there.
+	// A try that failed under that revision is still pending: read each such
+	// entry as the page that post belongs to, so it is still finished.
+	$legacy = array_filter(
+		$left,
+		static function ( $hash, $key ) {
+			return is_int( $key ) && is_string( $hash );
+		},
+		ARRAY_FILTER_USE_BOTH
+	);
+
+	if ( array() !== $legacy ) {
+		foreach ( (array) brodfest_page_ids() as $slug => $page_id ) {
+			foreach ( array( (int) $page_id, (int) brodfest_held_id( (int) $page_id ) ) as $post_id ) {
+				if ( isset( $legacy[ $post_id ] ) && ! isset( $content[ $slug ] ) ) {
+					$content[ $slug ] = $legacy[ $post_id ];
+				}
+			}
+		}
+	}
 
 	return array(
-		'content' => (array) ( $left['content'] ?? array() ),
+		'content' => $content,
 		'title'   => (array) ( $left['title'] ?? array() ),
 	);
 }
