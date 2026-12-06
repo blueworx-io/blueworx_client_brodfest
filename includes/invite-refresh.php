@@ -187,18 +187,18 @@ function brodfest_note_refresh_title_leftover( $post_id, $was ) {
 	$now  = (string) get_post_field( 'post_title', $post_id, 'raw' );
 	$left = brodfest_refresh_leftovers();
 
-	if ( $now === $was && ! isset( $left['title'][ $post_id ] ) ) {
-		return;
-	}
+	// The title as the plugin wrote it: what an earlier failed try noted, however
+	// many times the title has been changed since, or else what it held just now.
+	$original = isset( $left['title'][ $post_id ] ) ? (string) $left['title'][ $post_id ]['was'] : $was;
 
-	if ( $now === $was ) {
-		$was = (string) $left['title'][ $post_id ]['was'];
+	if ( $now === $original ) {
+		unset( $left['title'][ $post_id ] );
+	} else {
+		$left['title'][ $post_id ] = array(
+			'was' => $original,
+			'now' => md5( $now ),
+		);
 	}
-
-	$left['title'][ $post_id ] = array(
-		'was' => $was,
-		'now' => md5( $now ),
-	);
 
 	brodfest_save_refresh_leftovers( $left );
 }

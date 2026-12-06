@@ -268,6 +268,15 @@ add_action(
 								$pdo->exec( "CREATE TRIGGER brodfest_alter_title AFTER UPDATE OF post_title ON {$wpdb->posts} WHEN NEW.ID = " . (int) $value . " AND NEW.post_title NOT LIKE '%ALTERED%' BEGIN UPDATE {$wpdb->posts} SET post_title = NEW.post_title || ' ALTERED' WHERE ID = NEW.ID; END" );
 							}
 							break;
+						case 'alterTitleEveryWrite':
+							// A title that is changed again every time it is written.
+							$pdo = brodfest_second_connection();
+							$pdo->exec( 'DROP TRIGGER IF EXISTS brodfest_alter_title_again' );
+
+							if ( $value ) {
+								$pdo->exec( "CREATE TRIGGER brodfest_alter_title_again AFTER UPDATE OF post_title ON {$wpdb->posts} WHEN NEW.ID = " . (int) $value . " BEGIN UPDATE {$wpdb->posts} SET post_title = NEW.post_title || ' ALTERED' WHERE ID = NEW.ID; END" );
+							}
+							break;
 						case 'getOption':
 							return array( 'value' => get_option( (string) $value ) );
 						case 'restoreNonce':

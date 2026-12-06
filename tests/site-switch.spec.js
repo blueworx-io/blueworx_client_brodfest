@@ -593,3 +593,27 @@ test('a title with a note of its own is kept, and a title a save filter changed 
     await page.request.get('/');
   }
 });
+
+test('a title changed again by every write is still renamed once the changing stops', async ({ page }) => {
+  const admin = await adminFor(page);
+  const hotList = await admin.held('Ibiza Hot List');
+  const fresh = hotList.content.raw;
+
+  try {
+    await admin.act('setPost', { id: hotList.id, title: 'Ibiza Recommendations (Invite, not live)', content: BEFORE('recommendations') });
+    await admin.act('alterTitleEveryWrite', hotList.id);
+    await admin.act('resetInviteRefresh');
+    // Several tries, each changing the title again.
+    for (let i = 0; i < 3; i++) await page.request.get('/');
+    expect((await admin.act('getOption', 'brodfest_invite_v601')).value, 'not marked done').toBeFalsy();
+
+    await admin.act('alterTitleEveryWrite', 0);
+    await page.request.get('/');
+    expect((await admin.held('Ibiza Hot List'))?.title.raw).toBe('Ibiza Hot List (Invite, not live)');
+  } finally {
+    await admin.act('alterTitleEveryWrite', 0);
+    await admin.act('setPost', { id: hotList.id, title: hotList.title.raw, content: fresh });
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+  }
+});
