@@ -5,20 +5,25 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.18.0] - 2026-12-04
+## [0.18.0] - 2026-12-05
+
+### Changed
+
+- The Invite's pages now follow Mark's signed-off V6.01 design, with his words word for word. Home: no line under the "Invitation" lettering. Celebration: the five-picture photo strip above the text, and Dress Code. Can Sakhara Story: Mark's three paragraphs, set in his tighter lines, and the villa photo. Information: the same words and hotels as the Save the Date, with the discount line under every hotel. Enquiries: the Save the Date's words, with the Private Concierge. The Invite's menu now reads Celebration, Can Sakhara Story, Information, Ibiza Hot List, Enquiries.
+- Ibiza Hot List replaces Ibiza Recommendations. It is Mark's page of venues, built as he drew it: area headings, groups of venue cards (a picture, a name and a few words, no Book or Info buttons) and "Brodfest tip" paragraphs. On a phone the cards swipe, with dots, like the hotels.
+- A site that was set up before this version gets the new Invite pages once, on its next visit, but only for a page that still holds the old placeholder words. A page someone has already written their own words into is left exactly as it is, and the old version of a replaced page stays in its revisions.
 
 ### Added
 
-- Section building blocks for the Invite's V5.01 design. Nothing on the live site or on the Invite's existing pages changes: the Invite's pages themselves are not rebuilt yet (see the note below).
-  - The photo strip can hold five pictures side by side, each with its own alt text (the single wide photo still works).
-  - An area's hotel cards, and a Hotspots group's cards, can sit in a grid instead of a row that swipes.
-  - A Hotspots group (the old "Recommendations" section, renamed) can have a picture and an introduction, and each card can have a Book link and an Info link; each shows only when it has an address.
-  - A new Headings list section: a title and a plain list of headings, for beaches, activities and landmarks.
-  - The map can have pins for the areas, each a link to its section.
+- Two new sections, named as in Mark's Figma: **Venue group** (a small label, an optional introduction and one to six venue cards, each with a picture, name and words) and **Text block** (a few paragraphs with no title). Text section has a "Story" body style, and the photo strip can hold five pictures, each with its own alt text, in place of one.
+
+### Removed
+
+- The old Recommendations section (nothing uses it now) and the Invite's grey placeholder pictures and lorem ipsum words.
 
 ### Not done yet
 
-- The Invite's own pages, the invite video, the "05.06.27 INVITATION" lettering, the gold shapes artwork, the glowing map and the header and footer have not been changed: they need Mark's signed-off V5.01 design file and pictures.
+- The invite video and the Hot List venue photos are still placeholders in Mark's design, so the home video shows "Video to come" and the venue pictures are plain gold blocks until they are chosen in the editor. The Celebration photo strip is Mark's picture of all five photos together, with a pin icon on the second one: it needs clean photos from Mark.
 
 ## [0.17.6] - 2026-12-01
 

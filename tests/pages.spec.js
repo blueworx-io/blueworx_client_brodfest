@@ -70,14 +70,14 @@ test('an editor can preview the Invite, which has its own pages and menu', async
   await expect(page.locator('h1')).toHaveText('CAN SAKHARA STORY');
 
   await page.goto('/recommendations/?brodfest-site=invite');
-  await expect(page.locator('.bf-category')).toHaveCount(2);
+  await expect(page.locator('.bf-venues')).toHaveCount(14);
 
   await page.locator('[data-bf-menu-toggle]').click();
   await expect(page.locator('.bf-menu__items a')).toHaveText([
-    'CELEBRATE',
+    'CELEBRATION',
     'CAN SAKHARA STORY',
-    'ACCOMMODATION',
-    'IBIZA RECOMMENDATIONS',
+    'INFORMATION',
+    'IBIZA HOT LIST',
     'ENQUIRIES',
   ]);
   // Links keep the preview so the editor stays in the Invite.
@@ -90,10 +90,10 @@ test('Accommodation shows each area with its hotels', async ({ page }) => {
   await expect(page.locator('.bf-area').first().locator('.bf-card')).toHaveCount(3);
 });
 
-test('the Invite\'s placeholder hotels still carry the discount code', async ({ page }) => {
+test('the Invite\'s hotels carry the discount line, with the code', async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto('/accommodation/?brodfest-site=invite');
-  await expect(page.locator('.bf-card__code').first()).toHaveText('BRODFEST');
+  await expect(page.locator('.bf-card__discount--offer').first()).toContainText('quote BRODFEST');
 });
 
 // A phone lays the page out 767 wide (the mobile design) and zooms it to fit.

@@ -138,7 +138,7 @@ test('a held-back page is locked the same way', async ({ page, browser }) => {
   await withClient(browser, admin, async (client) => {
     const save = (content) => client.raw('POST', `/wp/v2/brodfest-held-pages/${held.id}`, { content });
     try {
-      expect((await save(original.replace('"title":"CELEBRATE"', '"title":"CELEBRATE, EDITED"'))).status).toBe(200);
+      expect((await save(original.replace('"title":"DRESS CODE"', '"title":"DRESS CODE, EDITED"'))).status).toBe(200);
       expect((await save(`${original}\n\n<!-- wp:brodfest/text-section {"title":"ADDED"} /-->`)).status).toBe(403);
     } finally {
       await admin.raw('POST', `/wp/v2/brodfest-held-pages/${held.id}`, { content: original });
@@ -175,7 +175,7 @@ test('switching the live site works with the lock on, and leaves every page lock
 
   await choose('Invite');
   try {
-    expect((await admin.page('celebrate')).raw).toContain('"title":"CELEBRATE"');
+    expect((await admin.page('celebrate')).raw).toContain('"title":"DRESS CODE"');
     expect((await admin.page('can-sakhara-story')).raw).toContain('wp:brodfest/story-banner');
     for (const slug of [...PAGES, 'can-sakhara-story', 'recommendations']) {
       expect((await admin.page(slug)).meta[LOCK_META], `${slug} is still locked`).toBe(true);
@@ -248,7 +248,7 @@ test('every page type of the live site has a whole-page layout, and the Invite l
   // Nothing of the Invite's is in the pattern list, which anyone who can write a post can read.
   expect(names.filter((n) => n.endsWith('-invite'))).toEqual([]);
   expect(names.some((n) => /can-sakhara-story|recommendations/.test(n))).toBe(false);
-  expect(JSON.stringify(ours)).not.toContain('Lorem ipsum');
+  expect(JSON.stringify(ours)).not.toContain('Saqqara');
   for (const pattern of ours) {
     // Section blocks and nothing else, with the words already in them.
     expect(pattern.content.replace(/<!--[\s\S]*?-->/g, '').trim(), pattern.name).toBe('');

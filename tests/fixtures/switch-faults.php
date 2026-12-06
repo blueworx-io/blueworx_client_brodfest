@@ -49,7 +49,7 @@ function brodfest_watch( $when ) {
 
 	$pdo  = brodfest_second_connection();
 	$live = $pdo->query( "SELECT option_value FROM {$wpdb->options} WHERE option_name = 'brodfest_synced_site'" )->fetchColumn();
-	$seen = $pdo->query( "SELECT post_name FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_content LIKE '%Lorem ipsum%'" )->fetchAll( PDO::FETCH_COLUMN );
+	$seen = $pdo->query( "SELECT post_name FROM {$wpdb->posts} WHERE post_status = 'publish' AND (post_content LIKE '%wp:brodfest/photo-strip%' OR post_content LIKE '%Saqqara%')" )->fetchAll( PDO::FETCH_COLUMN );
 
 	brodfest_report( 'looks', substr( $when, 0, 60 ) );
 
@@ -239,6 +239,14 @@ add_action(
 						case 'version':
 							update_option( 'brodfest_version', $value );
 							break;
+						case 'setPost':
+							// Puts a page or held-back page back as an older version of the plugin made it.
+							$wpdb->update( $wpdb->posts, array( 'post_title' => $value['title'], 'post_content' => $value['content'] ), array( 'ID' => (int) $value['id'] ) );
+							clean_post_cache( (int) $value['id'] );
+							break;
+						case 'resetInviteRefresh':
+							delete_option( 'brodfest_invite_v601' );
+							break;
 						case 'neverSynced':
 							delete_option( 'brodfest_synced_site' );
 							break;
@@ -248,7 +256,7 @@ add_action(
 							$pdo->exec( 'DROP TRIGGER IF EXISTS brodfest_alter' );
 
 							if ( $value ) {
-								$pdo->exec( "CREATE TRIGGER brodfest_alter AFTER UPDATE OF post_content ON {$wpdb->posts} WHEN NEW.ID = " . (int) $value . " AND NEW.post_content LIKE '%Lorem ipsum%' AND NEW.post_content NOT LIKE '%ALTERED%' BEGIN UPDATE {$wpdb->posts} SET post_content = NEW.post_content || 'ALTERED' WHERE ID = NEW.ID; END" );
+								$pdo->exec( "CREATE TRIGGER brodfest_alter AFTER UPDATE OF post_content ON {$wpdb->posts} WHEN NEW.ID = " . (int) $value . " AND NEW.post_content LIKE '%wp:brodfest/photo-strip%' AND NEW.post_content NOT LIKE '%ALTERED%' BEGIN UPDATE {$wpdb->posts} SET post_content = NEW.post_content || 'ALTERED' WHERE ID = NEW.ID; END" );
 							}
 							break;
 						case 'restoreNonce':

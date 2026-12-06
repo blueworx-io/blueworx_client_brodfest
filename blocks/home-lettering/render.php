@@ -26,7 +26,7 @@ if ( $brodfest_invite ) {
 	$brodfest_lettering = brodfest_attr( $attributes, 'letteringLabel', __( 'Save the date', 'blueworx-client-brodfest' ) );
 }
 ?>
-<section class="bf-home<?php echo '' === trim( $content ) ? ' bf-home--no-calendar' : ''; ?>">
+<section class="bf-home<?php echo '' === trim( $content ) ? ' bf-home--no-calendar' : ''; ?><?php echo '' === $brodfest_note && '' === trim( $content ) ? ' bf-home--no-note' : ''; ?>">
 	<h1 class="bf-home__date">
 		<?php brodfest_inline_svg( 'date', gmdate( 'j F Y', strtotime( $brodfest_event['date'] ) ) ); ?>
 	</h1>

@@ -7,8 +7,8 @@ import { fault, installFaults, removeFaults, report } from './helpers/switch.js'
 
 test.describe.configure({ timeout: 180000 });
 
-// Only in the Invite's Ibiza Recommendations page, one of the last to be moved.
-const LATE_BLOCK = 'wp:brodfest/category';
+// Only in the Invite's Ibiza Hot List page, one of the last to be moved.
+const LATE_BLOCK = 'wp:brodfest/venue-group';
 
 async function adminFor(page) {
   await loginQuietly(page, test.info().project.use.baseURL);
@@ -63,19 +63,19 @@ async function expectNoInvite(browser) {
       '/wp-json/wp/v2/pages?per_page=100',
       '/feed/?post_type=page',
       '/?s=sakhara',
-      '/?s=ipsum&feed=rss2',
+      '/?s=saqqara&feed=rss2',
       '/wp-json/wp/v2/brodfest-held-pages?per_page=100',
     ]) {
       const text = await (await visitor.request.get(path)).text();
-      expect(text, path).not.toContain('Lorem ipsum');
+      expect(text, path).not.toContain('Saqqara');
       expect(text, path).not.toContain('CAN SAKHARA STORY');
     }
-    for (const path of ['/wp-json/wp/v2/pages?search=ipsum', '/wp-json/wp/v2/search?search=ipsum']) {
+    for (const path of ['/wp-json/wp/v2/pages?search=saqqara', '/wp-json/wp/v2/search?search=saqqara']) {
       expect(await (await visitor.request.get(path)).json(), `${path} finds nothing`).toEqual([]);
     }
     const pages = await (await visitor.request.get('/wp-json/wp/v2/pages?per_page=100')).json();
     for (const one of pages) {
-      expect(await (await visitor.request.get(`/wp-json/wp/v2/pages/${one.id}`)).text(), one.slug).not.toContain('Lorem ipsum');
+      expect(await (await visitor.request.get(`/wp-json/wp/v2/pages/${one.id}`)).text(), one.slug).not.toContain('Saqqara');
     }
     for (const kind of ['revisions', 'autosaves']) {
       expect([401, 403, 404]).toContain((await visitor.request.get(`/wp-json/wp/v2/pages/${pages[0].id}/${kind}`)).status());
@@ -163,7 +163,7 @@ test('a plugin that rewrites pages as they are saved cannot change the words a s
 test('a switch cut off part way leaves the site as it was, and the next try finishes it', async ({ page, browser }) => {
   const admin = await adminFor(page);
   const before = await admin.stored();
-  const invite = (await admin.held('Ibiza Recommendations')).content.raw;
+  const invite = (await admin.held('Ibiza Hot List')).content.raw;
   const celebrate = await admin.page('celebrate');
   expect(invite).toContain(LATE_BLOCK);
 
@@ -245,7 +245,7 @@ test('a restore uses the revision as it is once the lock is held', async ({ page
 
   // An autosave of the Invite's words, left from when the Invite was live.
   await chooseSite(admin, 'invite');
-  const invite = (await admin.page('celebrate')).raw.replace('"title":"CELEBRATE"', '"title":"CELEBRATE PRIVATE"');
+  const invite = (await admin.page('celebrate')).raw.replace('"title":"DRESS CODE"', '"title":"DRESS CODE PRIVATE"');
   const { id } = (await admin.raw('POST', `/wp/v2/pages/${celebrate.id}/autosaves`, { content: invite, title: 'Celebrate' })).body;
   await chooseSite(admin, 'save-the-date');
 
@@ -256,7 +256,7 @@ test('a restore uses the revision as it is once the lock is held', async ({ page
     await page.request.get(`/wp-admin/revision.php?revision=${id}&action=restore&_wpnonce=${nonce}`, { maxRedirects: 0 });
     fault(null);
     const now = (await admin.page('celebrate')).raw;
-    expect(now, 'no Invite words on the Save the Date').not.toContain('CELEBRATE PRIVATE');
+    expect(now, 'no Invite words on the Save the Date').not.toContain('DRESS CODE PRIVATE');
     expect(now).toBe(fresh);
   } finally {
     fault(null);
@@ -310,7 +310,7 @@ test('a switch cut off just after it was made is announced by a later request', 
   const before = await admin.stored();
   const ids = [];
   for (const slug of ['home', 'celebrate', 'recommendations']) ids.push((await admin.page(slug)).id);
-  for (const title of ['Home', 'Celebrate', 'Ibiza Recommendations']) ids.push((await admin.held(title)).id);
+  for (const title of ['Home', 'Celebrate', 'Ibiza Hot List']) ids.push((await admin.held(title)).id);
 
   fault({ crashAfterCommit: true });
   await admin.raw('POST', '/brodfest-test/v1/do', { what: 'site', value: 'invite' });
@@ -371,7 +371,7 @@ for (const tidied of [false, true]) test(`an autosave whose words are not replac
   const autosave = async (data) => (await admin.raw('POST', `/wp/v2/pages/${celebrate.id}/autosaves`, data)).body.id;
 
   await chooseSite(admin, 'invite');
-  const invite = (await admin.page('celebrate')).raw.replace('"title":"CELEBRATE"', '"title":"CELEBRATE PRIVATE"');
+  const invite = (await admin.page('celebrate')).raw.replace('"title":"DRESS CODE"', '"title":"DRESS CODE PRIVATE"');
   const id = await autosave({ content: invite, title: 'Celebrate' });
   await chooseSite(admin, 'save-the-date');
 
@@ -438,7 +438,7 @@ test('an autosave WordPress uses again is tagged with the site it is now for', a
   // Made on the Save the Date: not for this page now.
   expect(await restored(first)).toBe(409);
   const invite = (await admin.page('celebrate')).raw;
-  const again = await autosave(invite.replace('"title":"CELEBRATE"', '"title":"CELEBRATE TWO"'));
+  const again = await autosave(invite.replace('"title":"DRESS CODE"', '"title":"DRESS CODE TWO"'));
   expect(again, 'WordPress used the same autosave again').toBe(first);
   expect(await restored(again), 'an Invite autosave restores on the Invite').not.toBe(409);
 
@@ -478,4 +478,37 @@ test('choosing the Invite before the pages have ever been set up shows nobody th
   await admin.act('neverSynced');
   await chooseSite(admin, 'invite');
   await expectNoInvite(browser);
+});
+
+test('a site set up before V6.01 gets the new Invite pages, but a page someone has written in is left alone', async ({ page }) => {
+  const admin = await adminFor(page);
+  const hotList = await admin.held('Ibiza Hot List');
+  const celebrate = await admin.held('Celebrate');
+  const fresh = hotList.content.raw;
+  expect(fresh).toContain('wp:brodfest/venue-group');
+
+  const mine = '<!-- wp:brodfest/text-section {"title":"MY OWN WORDS"} /-->';
+  try {
+    // As the plugin made them before: placeholders in the Hot List (under its old name), real words in Celebrate.
+    await admin.act('setPost', { id: hotList.id, title: 'Ibiza Recommendations (Invite, not live)', content: '<!-- wp:brodfest/category {"name":"BEACH CLUBS"} /--><!-- wp:brodfest/text-section {"title":"X","paragraphs":["Lorem ipsum dolor"]} /-->' });
+    await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: mine });
+    await admin.act('resetInviteRefresh');
+
+    await page.request.get('/');
+
+    const after = await admin.held('Ibiza Hot List');
+    expect(after, 'its name is the new one').toBeTruthy();
+    expect(after.content.raw).toBe(fresh);
+    expect((await admin.held('Celebrate')).content.raw, 'words someone wrote are kept').toBe(mine);
+
+    // And it is not done again.
+    await admin.act('setPost', { id: hotList.id, title: after.title.raw, content: '<!-- wp:brodfest/text-section {"title":"Lorem ipsum"} /-->' });
+    await page.request.get('/');
+    expect((await admin.held('Ibiza Hot List')).content.raw).toContain('Lorem ipsum');
+  } finally {
+    await admin.act('setPost', { id: hotList.id, title: hotList.title.raw, content: fresh });
+    await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: celebrate.content.raw });
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+  }
 });

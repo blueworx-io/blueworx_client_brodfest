@@ -233,20 +233,20 @@ for (const frame of frames.filter((f) => f.endsWith('_1920'))) for (const V of L
   });
 }
 
-// Placeholder copy carries Figma's desktop line breaks; on a phone the text
-// wraps on its own, so the breaks and their hyphens must not show. The
-// Invite still has placeholder hotels.
-test('placeholder line breaks show on desktop only', async ({ page }) => {
+// Copy can carry Figma's desktop line breaks (Celebration's second paragraph
+// breaks after its first sentence); on a phone the text wraps on its own, so
+// the break must not show.
+test('line breaks in the copy show on desktop only', async ({ page }) => {
   await skipIntro(page);
   await loginAsAdmin(page);
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto('/accommodation/?brodfest-site=invite');
-  const desktop = await page.locator('.bf-card__text').first().innerText();
-  expect(desktop).toContain('adip-\niscing');
+  await page.goto('/celebrate/?brodfest-site=invite');
+  const desktop = await page.locator('.bf-text .bf-body').nth(1).innerText();
+  expect(desktop).toMatch(/island of Ibiza\.\nA\s+stunningly/);
 
   await page.setViewportSize({ width: 767, height: 1080 });
-  const phone = await page.locator('.bf-card__text').first().innerText();
-  expect(phone).toContain('consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore');
+  const phone = await page.locator('.bf-text .bf-body').nth(1).innerText();
+  expect(phone).toMatch(/island of Ibiza\. A\s+stunningly/);
   expect(phone).not.toContain('\n');
 });
 
@@ -323,15 +323,13 @@ test.describe('on a 390 phone', () => {
   });
 });
 
-// On a laptop the hotel cards keep Figma's width, so their line breaks hold;
-// other text is narrower than Figma's and wraps on its own.
-test('on a laptop only the hotel cards keep Figma\'s line breaks', async ({ page }) => {
+// On a laptop the text is narrower than Figma's and wraps on its own.
+test('on a laptop the copy wraps on its own', async ({ page }) => {
   await skipIntro(page);
   await loginAsAdmin(page);
   for (const width of LAPTOPS) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/accommodation/?brodfest-site=invite');
-    expect(await page.locator('.bf-card__text').first().innerText()).toContain('adip-\niscing');
-    expect(await page.locator('.bf-area__intro').first().innerText()).not.toContain('\n');
+    await page.goto('/celebrate/?brodfest-site=invite');
+    expect(await page.locator('.bf-text .bf-body').nth(1).innerText()).not.toContain('\n');
   }
 });

@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "brodfest/text-block",
+	"title": "Text block",
+	"category": "brodfest",
+	"icon": "editor-paragraph",
+	"description": "A few centred paragraphs with no title, such as a tip under a group of venues.",
+	"keywords": [
+		"text",
+		"paragraph",
+		"tip"
+	],
+	"textdomain": "blueworx-client-brodfest",
+	"attributes": {
+		"paragraphs": {
+			"type": "array",
+			"default": [],
+			"items": {
+				"type": "string"
+			}
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": false,
+		"color": false,
+		"typography": false,
+		"spacing": false,
+		"customClassName": false,
+		"customCSS": false
+	},
+	"editorScript": "file:./edit.js",
+	"render": "file:./render.php"
+}

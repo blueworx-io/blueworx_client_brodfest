@@ -1,17 +1,16 @@
 {
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
-	"name": "brodfest/heading-list",
-	"title": "Headings list",
+	"name": "brodfest/venue-group",
+	"title": "Venue group",
 	"category": "brodfest",
-	"icon": "editor-ul",
-	"description": "A title and a plain list of headings, such as beaches, activities or landmarks. A heading links somewhere only if it has an address.",
+	"icon": "store",
+	"description": "A group of places to go (restaurants, beach clubs, night clubs): a small label, an optional introduction and up to six cards, each with a picture, a name and a few words. Cards sit in rows on desktop and swipe on a phone.",
 	"keywords": [
-		"headings",
-		"list",
-		"beaches",
-		"activities",
-		"landmarks"
+		"venue",
+		"hot list",
+		"restaurants",
+		"clubs"
 	],
 	"textdomain": "blueworx-client-brodfest",
 	"attributes": {
@@ -19,11 +18,11 @@
 			"type": "string",
 			"default": ""
 		},
-		"headingLevel": {
-			"type": "integer",
-			"default": 2
+		"intro": {
+			"type": "string",
+			"default": ""
 		},
-		"items": {
+		"venues": {
 			"type": "array",
 			"default": [],
 			"items": {

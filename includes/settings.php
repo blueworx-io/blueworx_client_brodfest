@@ -67,7 +67,7 @@ function brodfest_settings_screen() {
 									),
 									array(
 										'value' => BRODFEST_SITE_INVITE,
-										'label' => __( 'Invite — adds the Can Sakhara Story and Recommendations pages', 'blueworx-client-brodfest' ),
+										'label' => __( 'Invite — adds the Can Sakhara Story and Ibiza Hot List pages', 'blueworx-client-brodfest' ),
 									),
 								),
 							),

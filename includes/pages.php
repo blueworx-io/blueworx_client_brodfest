@@ -94,7 +94,7 @@ function brodfest_pages() {
 			'sites'       => $both,
 		),
 		'recommendations'   => array(
-			'title'       => __( 'Ibiza Recommendations', 'blueworx-client-brodfest' ),
+			'title'       => __( 'Ibiza Hot List', 'blueworx-client-brodfest' ),
 			'description' => '',
 			'sites'       => $invite,
 		),

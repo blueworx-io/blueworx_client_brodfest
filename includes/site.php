@@ -114,6 +114,17 @@ function brodfest_menu_label( $slug ) {
 		'accommodation' => __( 'Information', 'blueworx-client-brodfest' ),
 	);
 
+	// The Invite's menu, as Mark's V6.01 design names it.
+	$invite = array(
+		'celebrate'       => __( 'Celebration', 'blueworx-client-brodfest' ),
+		'accommodation'   => __( 'Information', 'blueworx-client-brodfest' ),
+		'recommendations' => __( 'Ibiza Hot List', 'blueworx-client-brodfest' ),
+	);
+
+	if ( brodfest_is_invite() && isset( $invite[ $slug ] ) ) {
+		return $invite[ $slug ];
+	}
+
 	if ( ! brodfest_is_invite() && isset( $std[ $slug ] ) ) {
 		// The name from Brodfest › Site › Header words, when one is saved.
 		return (string) brodfest_setting( 'menu_' . $slug, $std[ $slug ] );

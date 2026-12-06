@@ -31,7 +31,7 @@ if ( '' === $brodfest_title && array() === $brodfest_paragraphs && '' === $brodf
 	return;
 }
 ?>
-<section class="bf-text">
+<section class="bf-text<?php echo 'story' === ( $attributes['bodyStyle'] ?? '' ) ? ' bf-text--story' : ''; ?>">
 	<?php if ( '' !== $brodfest_title ) : ?>
 		<h<?php echo (int) $brodfest_level; ?> class="<?php echo esc_attr( $brodfest_class ); ?>"><?php echo esc_html( $brodfest_title ); ?></h<?php echo (int) $brodfest_level; ?>>
 	<?php endif; ?>

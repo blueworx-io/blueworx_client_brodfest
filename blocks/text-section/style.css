@@ -40,7 +40,7 @@
 
 .bf-strip ~ .bf-text + .bf-text,
 .bf-story-banner ~ .bf-text + .bf-text {
-  padding-top: calc(158 * var(--u));
+  padding-top: calc(87 * var(--u));
 }
 
 /* 84 of gap, then the section's own 48. */
@@ -80,9 +80,10 @@
     padding-top: calc(107 * var(--u));
   }
 
+  /* Celebration's Dress Code sits closer than the old design's (Mark, V6.01). */
   .bf-strip ~ .bf-text + .bf-text,
   .bf-story-banner ~ .bf-text + .bf-text {
-    padding-top: calc(209 * var(--u));
+    padding-top: calc(112 * var(--u));
   }
 
   /* 110 of gap, then the section's own 59. */
@@ -91,10 +92,23 @@
   }
 }
 
-/* Copy with its own line breaks sets its width by its longest line. */
-@media (min-width: 1200px) {
-  .bf-text .bf-body:has(.bf-br),
-  .bf-area__intro:has(.bf-br) {
-    max-width: none;
+/* The Can Sakhara Story's body copy sets its lines closer than the rest of the
+   site (Mark, V6.01: line spacing 35 at 1440, against 41.25; 41 on a phone's 767
+   layout, against 48). */
+.bf-text--story .bf-body {
+  line-height: calc(41 * var(--u));
+}
+
+.bf-text--story .bf-body + .bf-body {
+  margin-top: calc(39 * var(--u));
+}
+
+@media (min-width: 1024px) {
+  .bf-text--story .bf-body {
+    line-height: calc(46.67 * var(--u));
+  }
+
+  .bf-text--story .bf-body + .bf-body {
+    margin-top: calc(46.67 * var(--u));
   }
 }

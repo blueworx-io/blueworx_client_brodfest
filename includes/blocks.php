@@ -272,6 +272,7 @@ function brodfest_copy( $text ) {
  *     @type string $quote_code Show "quote this code" under cards with no offer.
  *     @type int    $level      Heading level of each card's name.
  *     @type string $book       The button's words.
+ *     @type bool   $wrap       On desktop, wrap the cards onto rows instead of one row (a venue group).
  * }
  * @return void
  */
@@ -293,11 +294,10 @@ function brodfest_print_cards( $cards, $args = array() ) {
 	$code  = (string) ( $args['quote_code'] ?? '' );
 	$level = max( 2, min( 6, (int) ( $args['level'] ?? 3 ) ) );
 	$book  = '' !== trim( (string) ( $args['book'] ?? '' ) ) ? (string) $args['book'] : __( 'BOOK', 'blueworx-client-brodfest' );
-	$info  = '' !== trim( (string) ( $args['info'] ?? '' ) ) ? (string) $args['info'] : __( 'INFO', 'blueworx-client-brodfest' );
-	$grid  = 'grid' === ( $args['layout'] ?? '' );
+	$wrap  = ! empty( $args['wrap'] );
 	?>
-	<div class="bf-cards<?php echo $grid ? ' bf-cards--grid' : ''; ?>"<?php echo $grid ? '' : ' data-bf-carousel'; ?>>
-		<ul class="bf-cards__track" aria-label="<?php echo esc_attr( $label ); ?>"<?php echo $grid ? '' : ' data-bf-track'; ?>>
+	<div class="bf-cards<?php echo $wrap ? ' bf-cards--wrap' : ''; ?>" data-bf-carousel>
+		<ul class="bf-cards__track" aria-label="<?php echo esc_attr( $label ); ?>" data-bf-track>
 			<?php foreach ( $cards as $card ) : ?>
 				<?php
 				$image = brodfest_media_url( $card['image'] ?? '', $card['imageId'] ?? 0 );
@@ -318,12 +318,6 @@ function brodfest_print_cards( $cards, $args = array() ) {
 							<span class="sr-only"><?php echo esc_html( $name ); ?></span>
 						</a>
 					<?php endif; ?>
-					<?php if ( '' !== trim( (string) ( $card['infoUrl'] ?? '' ) ) ) : ?>
-						<a class="bf-button bf-button--card bf-button--info" href="<?php echo esc_url( (string) $card['infoUrl'] ); ?>">
-							<?php echo esc_html( $info ); ?>
-							<span class="sr-only"><?php echo esc_html( $name ); ?></span>
-						</a>
-					<?php endif; ?>
 					<?php if ( '' !== $offer ) : ?>
 						<p class="bf-card__discount bf-card__discount--offer"><?php echo esc_html( $offer ); ?></p>
 					<?php elseif ( '' !== $code ) : ?>
@@ -335,7 +329,7 @@ function brodfest_print_cards( $cards, $args = array() ) {
 				</li>
 			<?php endforeach; ?>
 		</ul>
-		<?php if ( ! $grid && count( $cards ) > 1 ) : ?>
+		<?php if ( count( $cards ) > 1 ) : ?>
 			<div class="bf-cards__dots" aria-hidden="true" data-bf-dots>
 				<?php foreach ( $cards as $i => $card ) : ?>
 					<span class="bf-cards__dot<?php echo 0 === $i ? ' is-active' : ''; ?>"></span>

@@ -38,6 +38,15 @@
 					],
 					function ( v ) { set( { titleStyle: v } ); }
 				),
+				E.choice(
+					E.__( 'Body style' ),
+					a.bodyStyle || 'default',
+					[
+						{ label: E.__( 'Standard' ), value: 'default' },
+						{ label: E.__( 'Story (tighter lines, for the Can Sakhara Story)' ), value: 'story' },
+					],
+					function ( v ) { set( { bodyStyle: v } ); }
+				),
 				E.list( {
 					label: E.__( 'Paragraphs' ),
 					items: a.paragraphs,
