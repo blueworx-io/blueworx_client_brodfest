@@ -6,8 +6,8 @@
  * A page is given its starting words once and never overwritten (see
  * includes/seed.php), so a site that was set up before V6.01 still holds the
  * Invite's placeholders. This replaces such a page's Invite blocks, once, with
- * the V6.01 content, and only when the page still holds a placeholder: a page
- * someone has written their own words into is left exactly as it is.
+ * the V6.01 content, and only when the page is still exactly as it was set up: a
+ * page someone has changed in any way is left exactly as it is.
  *
  * It runs under the same lock as the switch between the two sites and the
  * starting blocks, on whichever post holds the Invite's blocks (the page itself
@@ -28,41 +28,41 @@ if ( ! defined( 'ABSPATH' ) ) {
 const BRODFEST_INVITE_REFRESH_OPTION = 'brodfest_invite_v601';
 
 /**
- * The placeholder words of the Invite before V6.01, one of which every
- * untouched Invite page still holds.
+ * What each Invite page held when it was first set up, before V6.01: the md5 of
+ * its blocks, as the starting words made them.
  *
- * @return string[]
+ * A page counts as untouched only when its blocks are exactly these. One word,
+ * picture or section changed or added by a person, and the page is theirs.
+ *
+ * @return string[] Page slug => md5 of the old blocks.
  */
-function brodfest_invite_placeholder_marks() {
+function brodfest_invite_old_layouts() {
 	return array(
-		'Lorem ipsum',
-		'PICTURE OF ',
-		'INFO ON ',
-		'NIGHT TIME VILLA SHOT',
-		'Please RSVP to confirm attendance',
-		'wp:brodfest/category',
-		'HOTEL NAME',
+		'home'              => 'cabc2fbe855c609cb73293e35309eea9',
+		'celebrate'         => 'd309404e3c3c4ba5f527746ef7e0cac1',
+		'can-sakhara-story' => '0b74e7a31cf1b4247552611934c99e06',
+		'accommodation'     => '82ee1490fff146e4a04fde3be9241b43',
+		'recommendations'   => 'aa2c91f03a53015334187879411aef8c',
+		'enquiries'         => '98fd07bf2d78b44e8a0ddb1f9c948645',
+		'rsvp'              => '8627c737884642a8241ce41a0644d054',
 	);
 }
 
 /**
- * Whether serialised blocks still hold one of the old placeholders.
+ * Whether a page still holds exactly the blocks it was first set up with.
  *
- * @param string $content A page's blocks.
+ * @param string $slug    The page.
+ * @param string $content The page's blocks.
  * @return bool
  */
-function brodfest_has_invite_placeholder( $content ) {
-	foreach ( brodfest_invite_placeholder_marks() as $mark ) {
-		if ( false !== strpos( (string) $content, $mark ) ) {
-			return true;
-		}
-	}
+function brodfest_is_untouched_invite_page( $slug, $content ) {
+	$old = brodfest_invite_old_layouts();
 
-	return false;
+	return isset( $old[ $slug ] ) && hash_equals( $old[ $slug ], md5( (string) $content ) );
 }
 
 /**
- * Replaces the untouched Invite pages' placeholders with the V6.01 content.
+ * Replaces each untouched Invite page with its V6.01 content.
  *
  * @return void
  */
@@ -102,18 +102,25 @@ function brodfest_refresh_invite_pages() {
 
 			foreach ( array( $page_id, $held_id ) as $post_id ) {
 				$fields = array();
+				$before = array();
 				$title  = (string) get_post_field( 'post_title', $post_id, 'raw' );
 
-				if ( $post_id === $target && brodfest_has_invite_placeholder( (string) get_post_field( 'post_content', $post_id, 'raw' ) ) ) {
+				if ( $post_id === $target && $fresh !== (string) get_post_field( 'post_content', $post_id, 'raw' ) && brodfest_is_untouched_invite_page( $slug, (string) get_post_field( 'post_content', $post_id, 'raw' ) ) ) {
+					$before['post_content'] = (string) get_post_field( 'post_content', $post_id, 'raw' );
 					$fields['post_content'] = $fresh;
 				}
 
 				// The Hot List was called Ibiza Recommendations.
 				if ( 'recommendations' === $slug && false !== strpos( $title, 'Ibiza Recommendations' ) ) {
+					$before['post_title'] = $title;
 					$fields['post_title'] = str_replace( 'Ibiza Recommendations', 'Ibiza Hot List', $title );
 				}
 
 				if ( array() !== $fields && ! brodfest_write_post( $post_id, $fields ) ) {
+					// A save filter changed what was written: put the page back as
+					// it was, so a later request finds it as it was and tries again.
+					brodfest_write_post( $post_id, $before );
+
 					return;
 				}
 			}

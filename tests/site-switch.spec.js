@@ -1,6 +1,7 @@
 // Switching the live site when things go wrong: the Invite is never readable
 // before the whole switch is done, nothing is lost, and an interrupted switch or
 // setup is finished later. Faults are made by tests/fixtures/switch-faults.php.
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { loginQuietly } from './helpers/wp.js';
 import { fault, installFaults, removeFaults, report } from './helpers/switch.js';
@@ -480,17 +481,21 @@ test('choosing the Invite before the pages have ever been set up shows nobody th
   await expectNoInvite(browser);
 });
 
-test('a site set up before V6.01 gets the new Invite pages, but a page someone has written in is left alone', async ({ page }) => {
+// The Invite's pages as the plugin made them before V6.01.
+const BEFORE = (name) => readFileSync(new URL(`./fixtures/invite-before-v601/${name}.html`, import.meta.url), 'utf8');
+
+test('a site set up before V6.01 gets the new Invite pages, but a page someone has changed is left alone', async ({ page }) => {
   const admin = await adminFor(page);
   const hotList = await admin.held('Ibiza Hot List');
   const celebrate = await admin.held('Celebrate');
   const fresh = hotList.content.raw;
   expect(fresh).toContain('wp:brodfest/venue-group');
 
-  const mine = '<!-- wp:brodfest/text-section {"title":"MY OWN WORDS"} /-->';
+  // One section added to Celebrate, as an editor would.
+  const mine = BEFORE('celebrate') + '<!-- wp:brodfest/text-section {"title":"MY OWN WORDS"} /-->';
   try {
-    // As the plugin made them before: placeholders in the Hot List (under its old name), real words in Celebrate.
-    await admin.act('setPost', { id: hotList.id, title: 'Ibiza Recommendations (Invite, not live)', content: '<!-- wp:brodfest/category {"name":"BEACH CLUBS"} /--><!-- wp:brodfest/text-section {"title":"X","paragraphs":["Lorem ipsum dolor"]} /-->' });
+    // As the plugin made them before: the Hot List untouched (under its old name), Celebrate with a change.
+    await admin.act('setPost', { id: hotList.id, title: 'Ibiza Recommendations (Invite, not live)', content: BEFORE('recommendations') });
     await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: mine });
     await admin.act('resetInviteRefresh');
 
@@ -499,12 +504,20 @@ test('a site set up before V6.01 gets the new Invite pages, but a page someone h
     const after = await admin.held('Ibiza Hot List');
     expect(after, 'its name is the new one').toBeTruthy();
     expect(after.content.raw).toBe(fresh);
-    expect((await admin.held('Celebrate')).content.raw, 'words someone wrote are kept').toBe(mine);
+    expect((await admin.held('Celebrate')).content.raw, 'a page someone changed is kept').toBe(mine);
+
+    // A Hot List with one word changed, left as it is.
+    const edited = BEFORE('recommendations').replace('BEACH CLUBS', 'MY BEACH CLUBS');
+    expect(edited).not.toBe(BEFORE('recommendations'));
+    await admin.act('setPost', { id: hotList.id, title: after.title.raw, content: edited });
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+    expect((await admin.held('Ibiza Hot List')).content.raw, 'an edited Hot List is kept').toBe(edited);
 
     // And it is not done again.
-    await admin.act('setPost', { id: hotList.id, title: after.title.raw, content: '<!-- wp:brodfest/text-section {"title":"Lorem ipsum"} /-->' });
+    await admin.act('setPost', { id: hotList.id, title: after.title.raw, content: BEFORE('recommendations') });
     await page.request.get('/');
-    expect((await admin.held('Ibiza Hot List')).content.raw).toContain('Lorem ipsum');
+    expect((await admin.held('Ibiza Hot List')).content.raw, 'done once').toBe(BEFORE('recommendations'));
   } finally {
     await admin.act('setPost', { id: hotList.id, title: hotList.title.raw, content: fresh });
     await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: celebrate.content.raw });

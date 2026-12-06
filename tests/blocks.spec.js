@@ -18,6 +18,8 @@ const STD_PAGES = {
 const SECTION_BLOCKS = [
   'add-to-calendar',
   'area',
+  // The old Recommendations section, kept (hidden from the inserter) for pages that hold one.
+  'category',
   'feature-image',
   'hero-video',
   'home-lettering',

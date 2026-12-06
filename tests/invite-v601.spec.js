@@ -119,3 +119,46 @@ test.describe('Invite on a phone', () => {
     await expect(page.locator('.bf-venues').first().locator('[data-bf-dots]')).toBeVisible();
   });
 });
+
+// Review round 1.
+test.describe('Hot List and old pages, on wide screens', () => {
+  test.beforeEach(async ({ page }) => {
+    await skipIntro(page);
+    await loginAsAdmin(page);
+  });
+
+  for (const width of [1920, 2560]) {
+    test(`venues stay three to a row at ${width}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/recommendations/?brodfest-site=invite');
+      const six = page.locator('.bf-venues', { hasText: 'Dining & beach clubs' });
+      const cards = six.locator('.bf-card');
+      await expect(cards).toHaveCount(6);
+      const y = async (i) => (await cards.nth(i).boundingBox()).y;
+      expect(await y(2), 'three on the first row').toBeCloseTo(await y(0), 0);
+      expect(await y(3), 'the fourth is on the next row').toBeGreaterThan((await y(0)) + 300);
+      expect(await y(5), 'three on the second row').toBeCloseTo(await y(3), 0);
+    });
+  }
+
+  test('a row of venues that swipes can be reached from the keyboard', async ({ page }) => {
+    await page.setViewportSize({ width: 767, height: 900 });
+    await page.goto('/recommendations/?brodfest-site=invite');
+    await expect(page.locator('.bf-venues [data-bf-track]').first()).toHaveAttribute('tabindex', '0');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.locator('.bf-venues [data-bf-track]').first()).not.toHaveAttribute('tabindex', '0');
+  });
+
+  test('a page that still holds the old Recommendations block draws its places', async ({ page }) => {
+    await page.goto('/wp-admin/');
+    const nonce = (await (await page.request.get('/wp-admin/admin-ajax.php?action=rest-nonce')).text()).trim();
+    const response = await page.request.post('/wp-json/wp/v2/block-renderer/brodfest/category?context=edit', {
+      headers: { 'X-WP-Nonce': nonce },
+      data: { attributes: { name: 'BEACH CLUBS', places: [{ name: 'Blue Marlin', text: 'A famous beach club.', url: '#' }] } },
+    });
+    expect(response.status()).toBe(200);
+    const { rendered } = await response.json();
+    expect(rendered).toContain('BEACH CLUBS');
+    expect(rendered).toContain('Blue Marlin');
+  });
+});

@@ -11,7 +11,10 @@
 	function Edit( props ) {
 		var a = props.attributes;
 		var set = props.setAttributes;
-		var single = ! ( a.images && a.images.length ) && a.image;
+		// The wide photo shows until a list picture is chosen, so its controls stay
+		// while the list has only empty slots.
+		var filled = ( a.images || [] ).some( function ( item ) { return item && item.image; } );
+		var single = ! filled && a.image;
 
 		return E.section(
 			E.__( 'Photo strip' ),

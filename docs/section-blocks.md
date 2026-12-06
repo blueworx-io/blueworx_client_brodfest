@@ -32,8 +32,11 @@ The Invite's blocks are named as Mark's V6.01 Figma components are (Venue group,
 Text block, Photo strip…). The Invite's Information and Enquiries pages are the
 Save the Date's, with the discount line on every hotel; the Ibiza Hot List page
 (slug `recommendations`, kept so no link breaks) is Venue groups, Text sections and
-Text blocks. `includes/invite-refresh.php` brings an older site's untouched Invite
-pages up to V6.01 once.
+Text blocks. `includes/invite-refresh.php` brings an older site's Invite pages up to
+V6.01 once, only those still exactly as first set up (compared by md5, see
+`brodfest_invite_old_layouts()`); a page changed in any way is left alone. The old
+`category` (Recommendations) block stays registered, hidden from the inserter, so a
+page or revision that already holds one still draws.
 
 ## Lists, images and headings
 

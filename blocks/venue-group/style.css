@@ -83,7 +83,9 @@
   }
 
   /* Desktop: the venues wrap onto rows of three, centred, never a swipe. */
+  /* Three cards and their two gaps across, never more, however wide the window. */
   .bf-cards--wrap .bf-cards__track {
+    max-width: min(calc(100% - 36 * var(--u)), calc((3 * 460 + 2 * 92) * var(--u)));
     flex-wrap: wrap;
     justify-content: center;
     row-gap: calc(76 * var(--u));

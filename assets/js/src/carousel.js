@@ -10,7 +10,16 @@ export function initCarousels() {
 			return;
 		}
 
-		const fit = () => carousel.classList.toggle('is-overflowing', track.scrollWidth > track.clientWidth + 1);
+		const fit = () => {
+			const overflowing = track.scrollWidth > track.clientWidth + 1;
+			carousel.classList.toggle('is-overflowing', overflowing);
+			// A row that swipes can be reached and scrolled from the keyboard.
+			if (overflowing) {
+				track.setAttribute('tabindex', '0');
+			} else {
+				track.removeAttribute('tabindex');
+			}
+		};
 		new ResizeObserver(fit).observe(track);
 		fit();
 

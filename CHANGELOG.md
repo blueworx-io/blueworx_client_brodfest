@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Invite's pages now follow Mark's signed-off V6.01 design, with his words word for word. Home: no line under the "Invitation" lettering. Celebration: the five-picture photo strip above the text, and Dress Code. Can Sakhara Story: Mark's three paragraphs, set in his tighter lines, and the villa photo. Information: the same words and hotels as the Save the Date, with the discount line under every hotel. Enquiries: the Save the Date's words, with the Private Concierge. The Invite's menu now reads Celebration, Can Sakhara Story, Information, Ibiza Hot List, Enquiries.
 - Ibiza Hot List replaces Ibiza Recommendations. It is Mark's page of venues, built as he drew it: area headings, groups of venue cards (a picture, a name and a few words, no Book or Info buttons) and "Brodfest tip" paragraphs. On a phone the cards swipe, with dots, like the hotels.
-- A site that was set up before this version gets the new Invite pages once, on its next visit, but only for a page that still holds the old placeholder words. A page someone has already written their own words into is left exactly as it is, and the old version of a replaced page stays in its revisions.
+- A site that was set up before this version gets the new Invite pages once, on its next visit, but only for a page that is still exactly as it was set up. A page someone has changed in any way (a word, a picture, a section added) is left exactly as it is, and the old version of a replaced page stays in its revisions.
 
 ### Added
 
@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- The old Recommendations section (nothing uses it now) and the Invite's grey placeholder pictures and lorem ipsum words.
+- The Invite's grey placeholder pictures and lorem ipsum words. The old Recommendations section is no longer offered for new pages, but a page that already holds one still draws it.
 
 ### Not done yet
 
