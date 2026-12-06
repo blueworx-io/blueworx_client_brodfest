@@ -259,6 +259,8 @@ add_action(
 								$pdo->exec( "CREATE TRIGGER brodfest_alter AFTER UPDATE OF post_content ON {$wpdb->posts} WHEN NEW.ID = " . (int) $value . " AND NEW.post_content LIKE '%wp:brodfest/photo-strip%' AND NEW.post_content NOT LIKE '%ALTERED%' BEGIN UPDATE {$wpdb->posts} SET post_content = NEW.post_content || 'ALTERED' WHERE ID = NEW.ID; END" );
 							}
 							break;
+						case 'getOption':
+							return array( 'value' => get_option( (string) $value ) );
 						case 'restoreNonce':
 							return wp_create_nonce( 'restore-post_' . (int) $value );
 					}

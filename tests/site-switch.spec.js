@@ -525,3 +525,38 @@ test('a site set up before V6.01 gets the new Invite pages, but a page someone h
     await page.request.get('/');
   }
 });
+
+test('the refresh keeps a title someone wrote, and finishes a page a save filter had changed', async ({ page }) => {
+  const admin = await adminFor(page);
+  const hotList = await admin.held('Ibiza Hot List');
+  const celebrate = await admin.held('Celebrate');
+  const fresh = hotList.content.raw;
+  const freshCelebrate = celebrate.content.raw;
+
+  try {
+    // A title someone wrote is kept, though it holds the old name.
+    await admin.act('setPost', { id: hotList.id, title: 'Our Ibiza Recommendations for Guests (Invite, not live)', content: BEFORE('recommendations') });
+    // Celebrate: every write to it is changed by the database, the put-back too.
+    await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: BEFORE('celebrate') });
+    await admin.act('alterOnWrite', celebrate.id);
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+
+    expect((await admin.held('Celebrate')).content.raw, 'left changed, not marked done').toContain('ALTERED');
+    expect((await admin.act('getOption', 'brodfest_invite_v601')).value, 'not marked done').toBeFalsy();
+
+    // The change stops: the next visit finishes the page.
+    await admin.act('alterOnWrite', 0);
+    await page.request.get('/');
+    expect((await admin.held('Celebrate')).content.raw).toBe(freshCelebrate);
+    const kept = await admin.held('Our Ibiza Recommendations for Guests');
+    expect(kept, 'the title is theirs').toBeTruthy();
+    expect(kept.content.raw).toBe(fresh);
+  } finally {
+    await admin.act('alterOnWrite', 0);
+    await admin.act('setPost', { id: hotList.id, title: hotList.title.raw, content: fresh });
+    await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: freshCelebrate });
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+  }
+});
