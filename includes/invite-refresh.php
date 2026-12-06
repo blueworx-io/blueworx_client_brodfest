@@ -49,26 +49,56 @@ function brodfest_invite_old_layouts() {
 }
 
 /**
- * The option that remembers a page this refresh wrote to but could not put right
- * when a save filter changed the words (post id => md5 of what was left there).
+ * The option that remembers what a failed try left behind when a save filter
+ * changed the words or the title and the put-back too. Its two lists:
+ * 'content' (page slug => md5 of the blocks left there, which follow the Invite
+ * from one post to the other when the live site is switched) and 'title'
+ * (post id => the title it held, and the md5 of what is there now).
  */
 const BRODFEST_INVITE_REFRESH_LEFT_OPTION = 'brodfest_invite_v601_left';
+
+/**
+ * What the refresh left behind, with both lists present.
+ *
+ * @return array[]
+ */
+function brodfest_refresh_leftovers() {
+	$left = (array) get_option( BRODFEST_INVITE_REFRESH_LEFT_OPTION, array() );
+
+	return array(
+		'content' => (array) ( $left['content'] ?? array() ),
+		'title'   => (array) ( $left['title'] ?? array() ),
+	);
+}
+
+/**
+ * Keeps the leftovers, or forgets them all when there are none.
+ *
+ * @param array[] $left The two lists.
+ * @return void
+ */
+function brodfest_save_refresh_leftovers( $left ) {
+	if ( array() === $left['content'] && array() === $left['title'] ) {
+		delete_option( BRODFEST_INVITE_REFRESH_LEFT_OPTION );
+	} else {
+		update_option( BRODFEST_INVITE_REFRESH_LEFT_OPTION, $left, false );
+	}
+}
 
 /**
  * Whether a page still holds exactly the blocks it was first set up with, or
  * what this refresh itself left on it after a failed try.
  *
- * @param int    $post_id The post.
  * @param string $slug    The page.
  * @param string $content The page's blocks.
  * @return bool
  */
-function brodfest_is_untouched_invite_page( $post_id, $slug, $content ) {
+function brodfest_is_untouched_invite_page( $slug, $content ) {
 	$old  = brodfest_invite_old_layouts();
-	$left = (array) get_option( BRODFEST_INVITE_REFRESH_LEFT_OPTION, array() );
+	$left = brodfest_refresh_leftovers();
 	$hash = md5( (string) $content );
 
-	if ( isset( $left[ $post_id ] ) && hash_equals( (string) $left[ $post_id ], $hash ) ) {
+	if ( isset( $left['content'][ $slug ] ) && hash_equals( (string) $left['content'][ $slug ], $hash ) ) {
 		return true;
 	}
 
@@ -76,34 +106,101 @@ function brodfest_is_untouched_invite_page( $post_id, $slug, $content ) {
 }
 
 /**
- * Notes what a failed try left on a page, so a later request still knows the
- * page is the refresh's own to finish; or forgets it once the page is put back.
+ * Notes what a failed try left on a page's blocks, so a later request still
+ * knows the page is the refresh's own to finish; or forgets it once the page is
+ * put back as it was.
  *
- * @param int    $post_id The post.
+ * @param string $slug    The page.
+ * @param int    $post_id The post the blocks are in.
  * @param string $before  The blocks it held before the try.
  * @return void
  */
-function brodfest_note_refresh_leftover( $post_id, $before ) {
+function brodfest_note_refresh_leftover( $slug, $post_id, $before ) {
 	clean_post_cache( $post_id );
 
 	$now  = (string) get_post_field( 'post_content', $post_id, 'raw' );
-	$left = (array) get_option( BRODFEST_INVITE_REFRESH_LEFT_OPTION, array() );
-
+	$left = brodfest_refresh_leftovers();
 	$hash = md5( $now );
 
 	// Put back exactly as it was before this try. That is the old layout, unless
 	// it was already what an earlier try left (still the refresh's to finish).
-	if ( $now === $before && ! ( isset( $left[ $post_id ] ) && hash_equals( (string) $left[ $post_id ], $hash ) ) ) {
-		unset( $left[ $post_id ] );
+	if ( $now === $before && ! ( isset( $left['content'][ $slug ] ) && hash_equals( (string) $left['content'][ $slug ], $hash ) ) ) {
+		unset( $left['content'][ $slug ] );
 	} else {
-		$left[ $post_id ] = $hash;
+		$left['content'][ $slug ] = $hash;
 	}
 
-	if ( array() === $left ) {
-		delete_option( BRODFEST_INVITE_REFRESH_LEFT_OPTION );
-	} else {
-		update_option( BRODFEST_INVITE_REFRESH_LEFT_OPTION, $left, false );
+	brodfest_save_refresh_leftovers( $left );
+}
+
+/**
+ * The titles the Hot List had before it was renamed, exactly as the plugin
+ * wrote them: the page's, and the held-back page's.
+ *
+ * @return string[]
+ */
+function brodfest_old_hot_list_titles() {
+	$titles = array( 'Ibiza Recommendations' );
+
+	foreach ( array( __( 'Invite', 'blueworx-client-brodfest' ), __( 'Save the Date', 'blueworx-client-brodfest' ) ) as $name ) {
+		/* translators: 1: page name, 2: the site its blocks are for (Invite or Save the Date). */
+		$titles[] = sprintf( __( '%1$s (%2$s, not live)', 'blueworx-client-brodfest' ), 'Ibiza Recommendations', $name );
 	}
+
+	return $titles;
+}
+
+/**
+ * The new title for a Hot List post whose title is still the plugin's old one,
+ * or what an earlier failed try left there; otherwise an empty string, because
+ * a title someone wrote is theirs.
+ *
+ * @param int    $post_id The post.
+ * @param string $title   Its title now.
+ * @return string
+ */
+function brodfest_new_hot_list_title( $post_id, $title ) {
+	$left = brodfest_refresh_leftovers();
+	$from = $title;
+
+	if ( isset( $left['title'][ $post_id ] ) && hash_equals( (string) $left['title'][ $post_id ]['now'], md5( $title ) ) ) {
+		$from = (string) $left['title'][ $post_id ]['was'];
+	}
+
+	if ( ! in_array( $from, brodfest_old_hot_list_titles(), true ) ) {
+		return '';
+	}
+
+	return str_replace( 'Ibiza Recommendations', 'Ibiza Hot List', $from );
+}
+
+/**
+ * Notes what a failed try left in a title, or forgets it once the title is back.
+ *
+ * @param int    $post_id The post.
+ * @param string $was     The title before the try.
+ * @return void
+ */
+function brodfest_note_refresh_title_leftover( $post_id, $was ) {
+	clean_post_cache( $post_id );
+
+	$now  = (string) get_post_field( 'post_title', $post_id, 'raw' );
+	$left = brodfest_refresh_leftovers();
+
+	if ( $now === $was && ! isset( $left['title'][ $post_id ] ) ) {
+		return;
+	}
+
+	if ( $now === $was ) {
+		$was = (string) $left['title'][ $post_id ]['was'];
+	}
+
+	$left['title'][ $post_id ] = array(
+		'was' => $was,
+		'now' => md5( $now ),
+	);
+
+	brodfest_save_refresh_leftovers( $left );
 }
 
 /**
@@ -151,17 +248,18 @@ function brodfest_refresh_invite_pages() {
 				$title  = (string) get_post_field( 'post_title', $post_id, 'raw' );
 				$now    = (string) get_post_field( 'post_content', $post_id, 'raw' );
 
-				if ( $post_id === $target && $fresh !== $now && brodfest_is_untouched_invite_page( $post_id, $slug, $now ) ) {
+				if ( $post_id === $target && $fresh !== $now && brodfest_is_untouched_invite_page( $slug, $now ) ) {
 					$before['post_content'] = $now;
 					$fields['post_content'] = $fresh;
 				}
 
-				// The Hot List was called Ibiza Recommendations, as the plugin named it
-				// (a held-back page adds its own note in brackets); a title someone
-				// wrote is theirs.
-				if ( 'recommendations' === $slug && 1 === preg_match( '/^Ibiza Recommendations( \([^)]*\))?$/', $title ) ) {
+				// The Hot List was called Ibiza Recommendations. Only the plugin's own
+				// title is renamed; a title someone wrote is theirs.
+				$new_title = 'recommendations' === $slug ? brodfest_new_hot_list_title( $post_id, $title ) : '';
+
+				if ( '' !== $new_title && $new_title !== $title ) {
 					$before['post_title'] = $title;
-					$fields['post_title'] = str_replace( 'Ibiza Recommendations', 'Ibiza Hot List', $title );
+					$fields['post_title'] = $new_title;
 				}
 
 				if ( array() !== $fields && ! brodfest_write_post( $post_id, $fields ) ) {
@@ -172,7 +270,11 @@ function brodfest_refresh_invite_pages() {
 					// And if even that was changed, remember what is left there, so
 					// a later request still finishes this page.
 					if ( isset( $before['post_content'] ) ) {
-						brodfest_note_refresh_leftover( $post_id, $before['post_content'] );
+						brodfest_note_refresh_leftover( $slug, $post_id, $before['post_content'] );
+					}
+
+					if ( isset( $before['post_title'] ) ) {
+						brodfest_note_refresh_title_leftover( $post_id, $before['post_title'] );
 					}
 
 					return;

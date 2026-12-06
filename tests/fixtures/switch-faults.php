@@ -259,6 +259,15 @@ add_action(
 								$pdo->exec( "CREATE TRIGGER brodfest_alter AFTER UPDATE OF post_content ON {$wpdb->posts} WHEN NEW.ID = " . (int) $value . " AND NEW.post_content LIKE '%wp:brodfest/photo-strip%' AND NEW.post_content NOT LIKE '%ALTERED%' BEGIN UPDATE {$wpdb->posts} SET post_content = NEW.post_content || 'ALTERED' WHERE ID = NEW.ID; END" );
 							}
 							break;
+						case 'alterTitleOnWrite':
+							// The database stores a different title than it was given.
+							$pdo = brodfest_second_connection();
+							$pdo->exec( 'DROP TRIGGER IF EXISTS brodfest_alter_title' );
+
+							if ( $value ) {
+								$pdo->exec( "CREATE TRIGGER brodfest_alter_title AFTER UPDATE OF post_title ON {$wpdb->posts} WHEN NEW.ID = " . (int) $value . " AND NEW.post_title NOT LIKE '%ALTERED%' BEGIN UPDATE {$wpdb->posts} SET post_title = NEW.post_title || ' ALTERED' WHERE ID = NEW.ID; END" );
+							}
+							break;
 						case 'getOption':
 							return array( 'value' => get_option( (string) $value ) );
 						case 'restoreNonce':

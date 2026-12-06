@@ -560,3 +560,36 @@ test('the refresh keeps a title someone wrote, and finishes a page a save filter
     await page.request.get('/');
   }
 });
+
+test('a title with a note of its own is kept, and a title a save filter changed is renamed on the next visit', async ({ page }) => {
+  const admin = await adminFor(page);
+  const hotList = await admin.held('Ibiza Hot List');
+  const fresh = hotList.content.raw;
+
+  try {
+    await admin.act('setPost', { id: hotList.id, title: 'Ibiza Recommendations (Guest Picks)', content: BEFORE('recommendations') });
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+    const mine = await admin.held('Ibiza Recommendations');
+    expect(mine, 'the title is theirs').toBeTruthy();
+    expect(mine.title.raw).toBe('Ibiza Recommendations (Guest Picks)');
+    expect(mine.content.raw, 'its blocks are still brought up to date').toBe(fresh);
+
+    // Every write to the title is changed, the put-back too.
+    await admin.act('setPost', { id: hotList.id, title: 'Ibiza Recommendations (Invite, not live)', content: BEFORE('recommendations') });
+    await admin.act('alterTitleOnWrite', hotList.id);
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+    expect((await admin.act('getOption', 'brodfest_invite_v601')).value, 'not marked done').toBeFalsy();
+
+    // The change stops: the next visit renames it.
+    await admin.act('alterTitleOnWrite', 0);
+    await page.request.get('/');
+    expect((await admin.held('Ibiza Hot List'))?.title.raw).toBe('Ibiza Hot List (Invite, not live)');
+  } finally {
+    await admin.act('alterTitleOnWrite', 0);
+    await admin.act('setPost', { id: hotList.id, title: hotList.title.raw, content: fresh });
+    await admin.act('resetInviteRefresh');
+    await page.request.get('/');
+  }
+});
