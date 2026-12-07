@@ -39,3 +39,11 @@ export async function loginQuietly(page, baseURL = process.env.PLAYWRIGHT_BASE_U
   });
   if (response.status() !== 302) throw new Error(`Sign-in did not go through (HTTP ${response.status()}).`);
 }
+
+// A page's address from the key it is stamped with: three pages took the names
+// of Mark's V6.01 design (Forge task 15) and kept their keys.
+const PATHS = { celebrate: 'celebration', accommodation: 'information', recommendations: 'ibiza-hot-list' };
+
+export function pagePath(key) {
+  return PATHS[key] ?? key;
+}

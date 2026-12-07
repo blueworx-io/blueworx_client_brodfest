@@ -5,7 +5,7 @@
 // Also: each page type has a whole-page layout, and a page draws only what is
 // saved in it.
 import { test, expect } from '@playwright/test';
-import { loginQuietly, skipIntro } from './helpers/wp.js';
+import { loginQuietly, pagePath, skipIntro } from './helpers/wp.js';
 
 const LOCK_META = '_blueworx_page_lock';
 const PAGES = ['home', 'celebrate', 'accommodation', 'enquiries', 'rsvp'];
@@ -28,7 +28,7 @@ async function restFor(page, credentials) {
       return out.body;
     },
     async page(slug) {
-      const out = await raw('GET', `/wp/v2/pages?slug=${slug}&context=edit&status=publish`);
+      const out = await raw('GET', `/wp/v2/pages?slug=${pagePath(slug)}&context=edit&status=publish`);
       const [found] = out.body;
       return { id: found.id, raw: found.content.raw, meta: found.meta };
     },
@@ -97,7 +97,7 @@ test('a client can change words and hide a section, but not add, move, remove or
       expect((await save(hidden)).status).toBe(200);
       const visitor = await browser.newContext();
       try {
-        const seen = await (await visitor.request.get('/accommodation/')).text();
+        const seen = await (await visitor.request.get('/information/')).text();
         expect(seen).not.toContain('INFORMATION, EDITED');
         expect(seen).toContain('TRANSPORT');
       } finally {
@@ -368,12 +368,12 @@ test('a section the client hid shows again when switched back on', async ({ page
     const hidden = celebrate.raw.replace('<!-- wp:brodfest/text-section {"title":"CELEBRATION"', '<!-- wp:brodfest/text-section {"hidden":true,"title":"CELEBRATION"');
     expect(hidden).not.toBe(celebrate.raw);
     await admin.raw('POST', `/wp/v2/pages/${celebrate.id}`, { content: hidden });
-    await page.goto('/celebrate/');
+    await page.goto('/celebration/');
     await expect(page.locator('h1')).toHaveCount(0);
   } finally {
     await admin.raw('POST', `/wp/v2/pages/${celebrate.id}`, { content: celebrate.raw });
   }
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   await expect(page.locator('h1')).toHaveText('CELEBRATION');
 });
 

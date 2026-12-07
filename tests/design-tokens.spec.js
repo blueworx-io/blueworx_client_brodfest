@@ -37,7 +37,7 @@ function near(actual, expected, allowance) {
 }
 
 test('with no theme names set, the page shows the Brodfest colours', async ({ page }) => {
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   await page.addStyleTag({ content: NO_THEME });
   expect(await rgb(page, 'body', 'backgroundColor')).toEqual([11, 6, 3]);
   expect(await rgb(page, 'body', 'color')).toEqual([209, 149, 78]);
@@ -60,7 +60,7 @@ test('with no theme names set, the page shows the Brodfest colours', async ({ pa
 });
 
 test("the colours follow the theme's names", async ({ page }) => {
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   await page.addStyleTag({ content: TEST_THEME });
   expect(await rgb(page, 'body', 'backgroundColor')).toEqual([0, 0, 16]);
   expect(await rgb(page, 'body', 'color')).toEqual([0, 255, 0]);
@@ -107,7 +107,7 @@ test("Brodfest's fonts and preset are on the Design screen", async ({ page }) =>
 });
 
 test('the desktop text gutter is not changed by the theme', async ({ page }) => {
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   const padding = await page.locator('.bf-text').first().evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft));
   // Figma's 178 at the desktop's three-quarter size, in the centred 1440 artboard.
   expect(padding).toBeCloseTo(178 * 0.75 + (1920 - 1440) / 2, 1);

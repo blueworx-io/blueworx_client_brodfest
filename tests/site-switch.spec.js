@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { test, expect } from '@playwright/test';
-import { loginQuietly } from './helpers/wp.js';
+import { loginQuietly, pagePath } from './helpers/wp.js';
 import { fault, installFaults, removeFaults, report } from './helpers/switch.js';
 
 test.describe.configure({ timeout: 180000 });
@@ -29,7 +29,7 @@ async function adminFor(page) {
     raw,
     act,
     async page(slug) {
-      const [found] = (await raw('GET', `/wp/v2/pages?slug=${slug}&context=edit&status=publish`)).body;
+      const [found] = (await raw('GET', `/wp/v2/pages?slug=${pagePath(slug)}&context=edit&status=publish`)).body;
       return { id: found.id, raw: found.content.raw, count: found.brodfest_swap_count };
     },
     async held(title) {
@@ -56,12 +56,12 @@ async function expectNoInvite(browser) {
   try {
     for (const path of [
       '/',
-      '/celebrate/',
-      '/accommodation/',
+      '/celebration/',
+      '/information/',
       '/can-sakhara-story/',
-      '/recommendations/',
-      '/celebrate/feed/',
-      '/celebrate/embed/',
+      '/ibiza-hot-list/',
+      '/celebration/feed/',
+      '/celebration/embed/',
       '/wp-json/wp/v2/pages?per_page=100',
       '/feed/?post_type=page',
       '/?s=sakhara',
@@ -154,7 +154,7 @@ test('a page the database stored differently is put back before the switch gives
 test('a plugin that rewrites pages as they are saved cannot change the words a switch moves', async ({ page }) => {
   const admin = await adminFor(page);
   const before = await admin.stored();
-  const invite = (await admin.held('Celebrate')).content.raw;
+  const invite = (await admin.held('Celebration')).content.raw;
   fault({ rewriteOnSave: true });
   await chooseSite(admin, 'invite');
   expect((await admin.page('celebrate')).raw).toBe(invite);
@@ -186,7 +186,7 @@ test('a switch cut off part way leaves the site as it was, and the next try fini
   const state = await admin.act('state');
   expect(state.synced).toBe('invite');
   expect((await admin.page('recommendations')).raw).toBe(invite);
-  expect((await admin.held('Celebrate')).content.raw).toBe(celebrate.raw);
+  expect((await admin.held('Celebration')).content.raw).toBe(celebrate.raw);
   expect(state.posts.filter((p) => p.post_title.startsWith('Recovery')), 'nothing left lying about').toEqual([]);
 
   await chooseSite(admin, 'save-the-date');
@@ -203,7 +203,7 @@ test('a save is checked against the swap count as it is once the lock is held', 
   expect(celebrate.count).toBeGreaterThan(0);
 
   fault({ switchedWhileWaiting: celebrate.id });
-  const stale = await admin.raw('POST', `/wp/v2/pages/${celebrate.id}`, { title: 'Celebrate' }, { 'X-Brodfest-Swap-Count': String(celebrate.count) });
+  const stale = await admin.raw('POST', `/wp/v2/pages/${celebrate.id}`, { title: 'Celebration' }, { 'X-Brodfest-Swap-Count': String(celebrate.count) });
   fault(null);
   expect(stale.status).toBe(409);
   expect(stale.body.code).toBe('brodfest_site_switched');
@@ -248,7 +248,7 @@ test('a restore uses the revision as it is once the lock is held', async ({ page
   // An autosave of the Invite's words, left from when the Invite was live.
   await chooseSite(admin, 'invite');
   const invite = (await admin.page('celebrate')).raw.replace('"title":"DRESS CODE"', '"title":"DRESS CODE PRIVATE"');
-  const { id } = (await admin.raw('POST', `/wp/v2/pages/${celebrate.id}/autosaves`, { content: invite, title: 'Celebrate' })).body;
+  const { id } = (await admin.raw('POST', `/wp/v2/pages/${celebrate.id}/autosaves`, { content: invite, title: 'Celebration' })).body;
   await chooseSite(admin, 'save-the-date');
 
   // It is written over for the Save the Date while the restore waits for the lock.
@@ -312,7 +312,7 @@ test('a switch cut off just after it was made is announced by a later request', 
   const before = await admin.stored();
   const ids = [];
   for (const slug of ['home', 'celebrate', 'recommendations']) ids.push((await admin.page(slug)).id);
-  for (const title of ['Home', 'Celebrate', 'Ibiza Hot List']) ids.push((await admin.held(title)).id);
+  for (const title of ['Home', 'Celebration', 'Ibiza Hot List']) ids.push((await admin.held(title)).id);
 
   fault({ crashAfterCommit: true });
   await admin.raw('POST', '/brodfest-test/v1/do', { what: 'site', value: 'invite' });
@@ -326,7 +326,7 @@ test('a switch cut off just after it was made is announced by a later request', 
   const told = report().saves ?? [];
   expect(told).toEqual(expect.arrayContaining(ids));
   expect(new Set(told).size).toBe(told.length);
-  await page.request.get('/celebrate/');
+  await page.request.get('/celebration/');
   expect(report().saves).toEqual(told);
 
   fault(null);
@@ -374,7 +374,7 @@ for (const tidied of [false, true]) test(`an autosave whose words are not replac
 
   await chooseSite(admin, 'invite');
   const invite = (await admin.page('celebrate')).raw.replace('"title":"DRESS CODE"', '"title":"DRESS CODE PRIVATE"');
-  const id = await autosave({ content: invite, title: 'Celebrate' });
+  const id = await autosave({ content: invite, title: 'Celebration' });
   await chooseSite(admin, 'save-the-date');
 
   try {
@@ -386,7 +386,7 @@ for (const tidied of [false, true]) test(`an autosave whose words are not replac
     expect((await admin.page('celebrate')).raw, 'no Invite words on the Save the Date').toBe(celebrate.raw);
     expect(restored.status()).toBe(409);
   } finally {
-    await admin.raw('POST', `/wp/v2/pages/${celebrate.id}`, { content: celebrate.raw, title: 'Celebrate' });
+    await admin.raw('POST', `/wp/v2/pages/${celebrate.id}`, { content: celebrate.raw, title: 'Celebration' });
   }
 });
 
@@ -430,7 +430,7 @@ for (const refused of [false, true]) test(refused ? 'a revision refused in an XM
 test('an autosave WordPress uses again is tagged with the site it is now for', async ({ page }) => {
   const admin = await adminFor(page);
   const celebrate = await admin.page('celebrate');
-  const autosave = async (content) => (await admin.raw('POST', `/wp/v2/pages/${celebrate.id}/autosaves`, { content, title: 'Celebrate' })).body.id;
+  const autosave = async (content) => (await admin.raw('POST', `/wp/v2/pages/${celebrate.id}/autosaves`, { content, title: 'Celebration' })).body.id;
   const restored = async (id) => (await page.request.get(`/wp-admin/revision.php?revision=${id}&action=restore`)).status();
 
   const first = await autosave(celebrate.raw.replace('"title":"CELEBRATION"', '"title":"CELEBRATION ONE"'));
@@ -451,7 +451,7 @@ test('an autosave WordPress uses again is tagged with the site it is now for', a
 test('an update whose page setup did not finish is tried again, with no switch of site', async ({ page }) => {
   const admin = await adminFor(page);
   const celebrate = await admin.page('celebrate');
-  const held = await admin.held('Celebrate');
+  const held = await admin.held('Celebration');
   const { version } = await admin.act('state');
 
   // An update finds one page not set up, but something else has the lock.
@@ -466,7 +466,7 @@ test('an update whose page setup did not finish is tried again, with no switch o
   await admin.act('unlock');
   await admin.act('expire');
   await page.request.get('/');
-  const finished = await admin.held('Celebrate');
+  const finished = await admin.held('Celebration');
   await admin.act('version', version);
   expect(finished, 'the held-back page is back').toBeDefined();
   expect(after, 'not recorded as done while it was not').toBe('0.0.1');
@@ -488,7 +488,7 @@ const BEFORE = (name) => readFileSync(new URL(`./fixtures/invite-before-v601/${n
 test('a site set up before V6.01 gets the new Invite pages, but a page someone has changed is left alone', async ({ page }) => {
   const admin = await adminFor(page);
   const hotList = await admin.held('Ibiza Hot List');
-  const celebrate = await admin.held('Celebrate');
+  const celebrate = await admin.held('Celebration');
   const fresh = hotList.content.raw;
   expect(fresh).toContain('wp:brodfest/venue-group');
 
@@ -505,7 +505,7 @@ test('a site set up before V6.01 gets the new Invite pages, but a page someone h
     const after = await admin.held('Ibiza Hot List');
     expect(after, 'its name is the new one').toBeTruthy();
     expect(after.content.raw).toBe(fresh);
-    expect((await admin.held('Celebrate')).content.raw, 'a page someone changed is kept').toBe(mine);
+    expect((await admin.held('Celebration')).content.raw, 'a page someone changed is kept').toBe(mine);
 
     // A Hot List with one word changed, left as it is.
     const edited = BEFORE('recommendations').replace('BEACH CLUBS', 'MY BEACH CLUBS');
@@ -530,7 +530,7 @@ test('a site set up before V6.01 gets the new Invite pages, but a page someone h
 test('the refresh keeps a title someone wrote, and finishes a page a save filter had changed', async ({ page }) => {
   const admin = await adminFor(page);
   const hotList = await admin.held('Ibiza Hot List');
-  const celebrate = await admin.held('Celebrate');
+  const celebrate = await admin.held('Celebration');
   const fresh = hotList.content.raw;
   const freshCelebrate = celebrate.content.raw;
 
@@ -543,13 +543,13 @@ test('the refresh keeps a title someone wrote, and finishes a page a save filter
     await admin.act('resetInviteRefresh');
     await page.request.get('/');
 
-    expect((await admin.held('Celebrate')).content.raw, 'left changed, not marked done').toContain('ALTERED');
+    expect((await admin.held('Celebration')).content.raw, 'left changed, not marked done').toContain('ALTERED');
     expect((await admin.act('getOption', 'brodfest_invite_v601')).value, 'not marked done').toBeFalsy();
 
     // The change stops: the next visit finishes the page.
     await admin.act('alterOnWrite', 0);
     await page.request.get('/');
-    expect((await admin.held('Celebrate')).content.raw).toBe(freshCelebrate);
+    expect((await admin.held('Celebration')).content.raw).toBe(freshCelebrate);
     const kept = await admin.held('Our Ibiza Recommendations for Guests');
     expect(kept, 'the title is theirs').toBeTruthy();
     expect(kept.content.raw).toBe(fresh);
@@ -621,7 +621,7 @@ test('a title changed again by every write is still renamed once the changing st
 
 test('a retry noted by the previous revision (post id => md5) is still finished after the update', async ({ page }) => {
   const admin = await adminFor(page);
-  const celebrate = await admin.held('Celebrate');
+  const celebrate = await admin.held('Celebration');
   const freshCelebrate = celebrate.content.raw;
   // What a database change left on the page, as the earlier revision recorded it.
   const altered = BEFORE('celebrate') + 'ALTERED';
@@ -632,7 +632,7 @@ test('a retry noted by the previous revision (post id => md5) is still finished 
     await admin.act('resetInviteRefresh');
     await page.request.get('/');
 
-    expect((await admin.held('Celebrate')).content.raw, 'the pending page is finished').toBe(freshCelebrate);
+    expect((await admin.held('Celebration')).content.raw, 'the pending page is finished').toBe(freshCelebrate);
     expect((await admin.act('getOption', 'brodfest_invite_v601_left')).value, 'nothing left over').toBeFalsy();
   } finally {
     await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: freshCelebrate });

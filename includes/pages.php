@@ -66,7 +66,11 @@ const BRODFEST_GEN_META = '_brodfest_swap_gen';
  *
  * `sites` says which of the two sites a page belongs to — see includes/site.php.
  *
- * @return array<string, array{title: string, description: string, sites: string[]}>
+ * `path` is the page's address when it is not the key. The key is what the page
+ * is stamped with and never changes; the address and title follow the design
+ * (Mark's V6.01) and are moved on older sites by includes/page-addresses.php.
+ *
+ * @return array<string, array{title: string, description: string, sites: string[], path?: string}>
  */
 function brodfest_pages() {
 	$both   = array( BRODFEST_SITE_STD, BRODFEST_SITE_INVITE );
@@ -79,7 +83,8 @@ function brodfest_pages() {
 			'sites'       => $both,
 		),
 		'celebrate'         => array(
-			'title'       => __( 'Celebrate', 'blueworx-client-brodfest' ),
+			'title'       => __( 'Celebration', 'blueworx-client-brodfest' ),
+			'path'        => 'celebration',
 			'description' => '',
 			'sites'       => $both,
 		),
@@ -89,12 +94,14 @@ function brodfest_pages() {
 			'sites'       => $invite,
 		),
 		'accommodation'     => array(
-			'title'       => __( 'Accommodation', 'blueworx-client-brodfest' ),
+			'title'       => __( 'Information', 'blueworx-client-brodfest' ),
+			'path'        => 'information',
 			'description' => '',
 			'sites'       => $both,
 		),
 		'recommendations'   => array(
 			'title'       => __( 'Ibiza Hot List', 'blueworx-client-brodfest' ),
+			'path'        => 'ibiza-hot-list',
 			'description' => '',
 			'sites'       => $invite,
 		),
@@ -978,7 +985,7 @@ function brodfest_install_pages( $set_front_page = true ) {
 					'post_type'      => 'page',
 					'post_status'    => 'publish',
 					'post_title'     => $page['title'],
-					'post_name'      => $slug,
+					'post_name'      => brodfest_page_path( $slug ),
 					'post_content'   => '',
 					'post_excerpt'   => $page['description'],
 					'comment_status' => 'closed',
@@ -1039,7 +1046,7 @@ function brodfest_page_url( $slug ) {
 	}
 
 	if ( '' === $url ) {
-		$url = home_url( 'home' === $slug ? '/' : '/' . $slug . '/' );
+		$url = home_url( 'home' === $slug ? '/' : '/' . brodfest_page_path( $slug ) . '/' );
 	}
 
 	// An editor previewing the other site stays in it as they click around.

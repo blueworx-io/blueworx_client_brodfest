@@ -83,6 +83,7 @@ require_once BRODFEST_DIR . 'includes/settings.php';
 require_once BRODFEST_DIR . 'includes/pages.php';
 require_once BRODFEST_DIR . 'includes/held-pages.php';
 require_once BRODFEST_DIR . 'includes/invite-refresh.php';
+require_once BRODFEST_DIR . 'includes/page-addresses.php';
 require_once BRODFEST_DIR . 'includes/blocks.php';
 require_once BRODFEST_DIR . 'includes/page-lock.php';
 require_once BRODFEST_DIR . 'includes/patterns.php';

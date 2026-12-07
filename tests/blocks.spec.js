@@ -4,7 +4,7 @@
 // empty, alt text on every image, headings in order, and an Invite that stays
 // private until it is switched on.
 import { test, expect } from '@playwright/test';
-import { loginQuietly, skipIntro } from './helpers/wp.js';
+import { loginQuietly, pagePath, skipIntro } from './helpers/wp.js';
 
 // What each page holds, in order, on the Save the Date.
 const STD_PAGES = {
@@ -59,7 +59,7 @@ async function restFor(page) {
     post: (path, data) => call('POST', path, data),
     // A page's saved content and id, by slug.
     async page(slug) {
-      const [found] = await call('GET', `/wp/v2/pages?slug=${slug}&context=edit&status=publish`);
+      const [found] = await call('GET', `/wp/v2/pages?slug=${pagePath(slug)}&context=edit&status=publish`);
       return { id: found.id, raw: found.content.raw };
     },
     // What a block draws, given its attributes.
@@ -180,12 +180,12 @@ async function expectHeadingsInOrder(page, path) {
 
 test('headings are in order on every page of both sites', async ({ page }) => {
   await skipIntro(page);
-  for (const path of ['/', '/celebrate/', '/accommodation/', '/enquiries/', '/rsvp/']) {
+  for (const path of ['/', '/celebration/', '/information/', '/enquiries/', '/rsvp/']) {
     await expectHeadingsInOrder(page, path);
   }
 
   await loginQuietly(page, test.info().project.use.baseURL);
-  for (const path of ['/', '/celebrate/', '/can-sakhara-story/', '/accommodation/', '/recommendations/', '/enquiries/', '/rsvp/']) {
+  for (const path of ['/', '/celebration/', '/can-sakhara-story/', '/information/', '/ibiza-hot-list/', '/enquiries/', '/rsvp/']) {
     await expectHeadingsInOrder(page, `${path}?brodfest-site=invite`);
   }
 });
@@ -274,7 +274,7 @@ test('the block editor opens a page with every block valid, and an edit to a tit
     await canvas.getByLabel('Title', { exact: true }).first().fill('CELEBRATION, EDITED');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect.poll(async () => (await api.page('celebrate')).raw, { timeout: 15000 }).toContain('"title":"CELEBRATION, EDITED"');
-    const site = await page.request.get('/celebrate/');
+    const site = await page.request.get('/celebration/');
     expect(await site.text()).toContain('CELEBRATION, EDITED');
     expect(errors).toEqual([]);
   } finally {
@@ -336,7 +336,7 @@ async function heldPageOf(api, title) {
 
 test('a held-back page cannot be published, so it can never be read through the REST API', async ({ page, browser }) => {
   const api = await restFor(page);
-  const held = await heldPageOf(api, 'Celebrate');
+  const held = await heldPageOf(api, 'Celebration');
 
   // Asking for it (as Quick Edit or the REST API would) leaves it private.
   const asked = await api.raw('POST', `/wp/v2/brodfest-held-pages/${held.id}`, { status: 'publish' });
@@ -383,15 +383,15 @@ test('a tab opened before the live site was switched cannot save over the new bl
 test('a held-back page that was deleted is made again, and the administrator is told', async ({ page }) => {
   const api = await restFor(page);
   const before = (await api.page('celebrate')).raw;
-  const held = await heldPageOf(api, 'Celebrate');
+  const held = await heldPageOf(api, 'Celebration');
   await api.raw('DELETE', `/wp/v2/brodfest-held-pages/${held.id}?force=true`);
-  expect(await heldPageOf(api, 'Celebrate')).toBeUndefined();
+  expect(await heldPageOf(api, 'Celebration')).toBeUndefined();
 
   await chooseSite(page, 'Invite');
   try {
     // The switch still happened, from the starting content, and the page has its copy again.
     expect((await api.page('celebrate')).raw).toContain('"title":"DRESS CODE"');
-    expect(await heldPageOf(api, 'Celebrate')).toBeDefined();
+    expect(await heldPageOf(api, 'Celebration')).toBeDefined();
     await page.goto('/wp-admin/edit.php?post_type=page');
     await expect(page.getByText('made again from the starting content')).toBeVisible();
   } finally {
@@ -407,7 +407,7 @@ test('WordPress Preview shows an unsaved change to a published page', async ({ p
   const edited = celebrate.raw.replace('"title":"CELEBRATION"', '"title":"CELEBRATION PREVIEWED"');
   expect(edited).not.toBe(celebrate.raw);
 
-  const autosave = await api.post(`/wp/v2/pages/${celebrate.id}/autosaves`, { content: edited, title: 'Celebrate' });
+  const autosave = await api.post(`/wp/v2/pages/${celebrate.id}/autosaves`, { content: edited, title: 'Celebration' });
   const link = autosave.preview_link;
   expect(link).toContain('preview=true');
   await skipIntro(page);
@@ -415,7 +415,7 @@ test('WordPress Preview shows an unsaved change to a published page', async ({ p
   await expect(page.locator('h1').first()).toHaveText('CELEBRATION PREVIEWED');
 
   // The published page itself is untouched.
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   await expect(page.locator('h1').first()).toHaveText('CELEBRATION');
 });
 
@@ -558,7 +558,7 @@ test('the Invite pages are built from the V6.01 design, with the menu it names',
     await page.goto('/');
     await expect(page.locator('.bf-home__note')).toHaveCount(0);
     // The Hot List is one title, then headings that never skip a level, and no buttons.
-    await expectHeadingsInOrder(page, '/recommendations/');
+    await expectHeadingsInOrder(page, '/ibiza-hot-list/');
     await expect(page.locator('main h1')).toHaveText('IBIZA HOT LIST');
     await expect(page.locator('.bf-card .bf-button')).toHaveCount(0);
   } finally {

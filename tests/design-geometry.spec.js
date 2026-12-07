@@ -240,7 +240,7 @@ test('line breaks in the copy show on desktop only', async ({ page }) => {
   await skipIntro(page);
   await loginAsAdmin(page);
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto('/celebrate/?brodfest-site=invite');
+  await page.goto('/celebration/?brodfest-site=invite');
   const desktop = await page.locator('.bf-text .bf-body').nth(1).innerText();
   expect(desktop).toMatch(/island of Ibiza\.\nA\s+stunningly/);
 
@@ -313,12 +313,12 @@ test.describe('on a 390 phone', () => {
   // must win.
   test('the zoom wins over another viewport tag in the head', async ({ page }) => {
     await skipIntro(page);
-    await page.route('**/accommodation/', async (route) => {
+    await page.route('**/information/', async (route) => {
       const response = await route.fetch();
       const html = (await response.text()).replace("<link rel='stylesheet' id='brodfest-public-css'", `<meta name="viewport" content="width=device-width, initial-scale=1" /><link rel='stylesheet' id='brodfest-public-css'`);
       await route.fulfill({ response, body: html });
     });
-    await page.goto('/accommodation/');
+    await page.goto('/information/');
     expect(await page.evaluate(() => document.documentElement.clientWidth)).toBe(767);
   });
 });
@@ -329,7 +329,7 @@ test('on a laptop the copy wraps on its own', async ({ page }) => {
   await loginAsAdmin(page);
   for (const width of LAPTOPS) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/celebrate/?brodfest-site=invite');
+    await page.goto('/celebration/?brodfest-site=invite');
     expect(await page.locator('.bf-text .bf-body').nth(1).innerText()).not.toContain('\n');
   }
 });

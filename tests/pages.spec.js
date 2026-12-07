@@ -29,20 +29,20 @@ test('the page has a title and loads only the plugin stylesheets', async ({ page
 });
 
 test('every Save the Date page loads, and the Invite-only pages send visitors home', async ({ page }) => {
-  for (const path of ['/celebrate/', '/accommodation/', '/enquiries/', '/rsvp/']) {
+  for (const path of ['/celebration/', '/information/', '/enquiries/', '/rsvp/']) {
     const response = await page.goto(path);
     expect(response.status(), path).toBe(200);
     await expect(page.locator('h1').first(), path).toBeAttached();
   }
 
-  for (const path of ['/can-sakhara-story/', '/recommendations/']) {
+  for (const path of ['/can-sakhara-story/', '/ibiza-hot-list/']) {
     await page.goto(path);
     await expect(page.locator('body'), path).toHaveClass(/brodfest-page-home/);
   }
 });
 
 test('the menu opens, lists the Save the Date pages without Transport, and closes', async ({ page }) => {
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   const toggle = page.locator('[data-bf-menu-toggle]');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -69,7 +69,7 @@ test('an editor can preview the Invite, which has its own pages and menu', async
   await page.goto('/can-sakhara-story/?brodfest-site=invite');
   await expect(page.locator('h1')).toHaveText('CAN SAKHARA STORY');
 
-  await page.goto('/recommendations/?brodfest-site=invite');
+  await page.goto('/ibiza-hot-list/?brodfest-site=invite');
   await expect(page.locator('.bf-venues')).toHaveCount(14);
 
   await page.locator('[data-bf-menu-toggle]').click();
@@ -85,14 +85,14 @@ test('an editor can preview the Invite, which has its own pages and menu', async
 });
 
 test('Accommodation shows each area with its hotels', async ({ page }) => {
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   await expect(page.locator('.bf-area')).toHaveCount(3);
   await expect(page.locator('.bf-area').first().locator('.bf-card')).toHaveCount(3);
 });
 
 test('the Invite\'s hotels carry the discount line, with the code', async ({ page }) => {
   await loginAsAdmin(page);
-  await page.goto('/accommodation/?brodfest-site=invite');
+  await page.goto('/information/?brodfest-site=invite');
   await expect(page.locator('.bf-card__discount--offer').first()).toContainText('quote BRODFEST');
 });
 
@@ -101,7 +101,7 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   test('the hotels swipe, the dots follow, and nothing scrolls sideways', async ({ page }) => {
-    await page.goto('/accommodation/');
+    await page.goto('/information/');
 
     const carousel = page.locator('[data-bf-carousel]').first();
     const dots = carousel.locator('.bf-cards__dot');

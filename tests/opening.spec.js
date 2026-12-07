@@ -106,7 +106,7 @@ test('the opening plays on the first visit only', async ({ page }) => {
 });
 
 test('the opening is only on the home page', async ({ page }) => {
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   await expect(page.locator('.bf-opening')).toHaveCount(0);
 });
 
