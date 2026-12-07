@@ -84,12 +84,12 @@ test('on the RSVP page itself, close and the pill go back to the page before', a
   await page.evaluate(() => { window.location.href = '/rsvp/'; });
   await page.waitForURL('**/rsvp/');
   await page.locator('[data-bf-close]').click();
-  await page.waitForURL('**/celebrate/');
+  await page.waitForURL('**/celebration/');
 
   await page.evaluate(() => { window.location.href = '/rsvp/'; });
   await page.waitForURL('**/rsvp/');
   await pill(page).click();
-  await page.waitForURL('**/celebrate/');
+  await page.waitForURL('**/celebration/');
 });
 
 test('on the RSVP page itself, CLOSE after sending goes back to the page before, not the form', async ({ page }) => {
@@ -100,5 +100,5 @@ test('on the RSVP page itself, CLOSE after sending goes back to the page before,
   await page.getByRole('button', { name: 'SEND' }).click();
   await expect(page.getByRole('status')).toContainText('Thank you for your RSVP');
   await page.getByRole('link', { name: 'CLOSE', exact: true }).click();
-  await page.waitForURL('**/celebrate/');
+  await page.waitForURL('**/celebration/');
 });

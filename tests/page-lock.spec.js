@@ -132,7 +132,7 @@ test('a client can change words and hide a section, but not add, move, remove or
 
 test('a held-back page is locked the same way', async ({ page, browser }) => {
   const admin = await restFor(page);
-  const held = (await admin.call('GET', '/wp/v2/brodfest-held-pages?status=private&per_page=20&context=edit')).find((h) => h.title.raw.startsWith('Celebrate ('));
+  const held = (await admin.call('GET', '/wp/v2/brodfest-held-pages?status=private&per_page=20&context=edit')).find((h) => h.title.raw.startsWith('Celebration ('));
   const original = held.content.raw;
 
   await withClient(browser, admin, async (client) => {
