@@ -155,12 +155,13 @@ test('Enquiries has the new copy and brodfest.net addresses', async ({ page }) =
   await expect(page.locator('main')).toContainText('Concierge services are offered privately');
 });
 
-test('the Invite keeps its own copy until it has its own review', async ({ page }) => {
+test('the Invite has its own pages, from the V6.01 design', async ({ page }) => {
   await loginAsAdmin(page);
   await page.goto('/accommodation/?brodfest-site=invite');
-  await expect(page.locator('h1')).toHaveText('ACCOMMODATION');
+  await expect(page.locator('h1')).toHaveText('INFORMATION');
   await page.goto('/celebrate/?brodfest-site=invite');
-  await expect(page.locator('h1')).toHaveText('CELEBRATE');
+  await expect(page.locator('h1')).toHaveText('CELEBRATION');
+  await expect(page.locator('.bf-strip img')).toHaveCount(1);
 });
 
 test.describe('RSVP', () => {

@@ -4,7 +4,7 @@
  *
  * This is the site as it is today, written out once as the blocks a page
  * holds: the Save the Date's real copy (the client's, 5 Nov 2026) and the
- * Invite's placeholders. A page gets its starting content when it is first
+ * Invite's, from Mark's signed-off V6.01 design (4 Dec 2026). A page gets its starting content when it is first
  * created or first moved onto blocks (see includes/pages.php) and is never
  * overwritten after that: from then on the words live in the page, and an
  * editor changes them in WordPress.
@@ -38,22 +38,6 @@ function brodfest_seed_block( $name, $attrs = array(), $inner = array() ) {
 }
 
 /**
- * Placeholder paragraph.
- *
- * @param int $sentences How many sentences, 1 to 3.
- * @return string
- */
-function brodfest_lorem( $sentences = 3 ) {
-	$all = array(
-		'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-		'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-		'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
-	);
-
-	return implode( ' ', array_slice( $all, 0, max( 1, min( 3, (int) $sentences ) ) ) );
-}
-
-/**
  * The Save the Date site's copy, as the client sent it (5 Nov 2026).
  *
  * @param string $key Which piece.
@@ -67,6 +51,11 @@ function brodfest_seed_copy( $key ) {
 		),
 		'invitation' => 'Your invitation and the full Brodfest Ibiza website will land before Christmas',
 		'dress_code' => 'Black, Gold & Ibiza Bold',
+		'story'      => array(
+			'Saqqara, ancient Egypt. The first pyramid in history and the world’s oldest complete monumental stone structure rises from the desert sands of north Africa. The Saqqara step pyramid is designed to make an unmissable, colossal architectural statement to the far horizon. But the true purpose is only revealed by crossing into the interior, which serves to protect and preserve the pharaoh’s deeply personal treasures for the afterlife within its stepped walls.',
+			'Can Sakhara, modern Ibiza. On the island named in honour of Bes, the Egyptian god of music and dance, an imposing, angular house is carved high into the diagonal of a prominent, pyramid-shaped hill. Visible from miles around, it exudes its own brand of bold, Balearic architectural bravado. But as with its Egyptian namesake the strong architectural bones conceal a more nuanced, personal and creative story which unfolds within.',
+			'Welcome to Can Sakhara, Peter’s home in Ibiza. Unique. True to its architectural self. Completely comfortable in its own unorthodox skin. Can Sakhara is Balearic rock ’n roll…with a fine art soul.',
+		),
 		'transport'  => 'To make your evening as effortless as possible (and to make sure the neighbours don’t alert the police!), it’s essential that we provide transfers to and from the party. Guests are warmly invited to join a vehicle from any of our recommended hotels below, and our guest liaison team will be in touch in due course to make personal arrangements with you. There will be no vehicle access or parking at the house on the evening of the party, so we ask that guests do not arrive in private cars or by taxi. If you are staying elsewhere on the island, simply take a taxi to the nearest listed hotel and join one of our organised transfers from there. We look forward to welcoming you.',
 		'stay'       => 'If you’re looking for somewhere to stay, we’ve gathered a few of our favourite hotels across three of the island’s loveliest areas, each chosen for its comfort, character and easy connection to the celebration.',
 		'enquiries'  => 'Should you have any questions about the celebration, or wish to share further details with us, please email info@brodfest.net. Our guest liaison team will be happy to help in any way they can.',
@@ -116,42 +105,27 @@ function brodfest_seed_hotels() {
 }
 
 /**
- * Placeholder cards for the Invite: the hotels in one area, or the places in
- * one category.
- *
- * @param int    $count How many.
- * @param string $name  The card name.
- * @return array<int, array>
- */
-function brodfest_seed_placeholder_cards( $count, $name ) {
-	$cards = array();
-
-	for ( $i = 0; $i < $count; $i++ ) {
-		$cards[] = array(
-			'name'            => $name,
-			// The Figma card copy, with its desktop line breaks (see brodfest_text()).
-			'text'            => "Lorem ipsum dolor sit amet, consectetur adip-\niscing elit, sed do eiusmod tempor incididunt\nut labore et dolore magna aliqua. Ut enim ad\nminim veniam, quis nostrud exercitation ul-\nlamco laboris nisi ut aliquip ex ea commodo",
-			'url'             => '#',
-			'image'           => '',
-			'imageId'         => 0,
-			'imageAlt'        => '',
-			'imageDecorative' => true,
-			'offer'           => '',
-		);
-	}
-
-	return $cards;
-}
-
-/**
  * The Save the Date's area blocks. Areas sit under "Where to stay" (heading
  * 2), so they are heading 3 and their hotels heading 4.
  *
+ * @param bool $offer_on_all Give every hotel the offer line (the Invite's
+ *                           Information does; the Save the Date's only the
+ *                           Cala Llonga hotels).
  * @return array[]
  */
-function brodfest_seed_std_areas() {
+function brodfest_seed_std_areas( $offer_on_all = false ) {
 	$hotels = brodfest_seed_hotels();
-	$area   = static function ( $name, $distance, $file, $alt, $intro, $cards ) {
+	$offer  = 'For up to 25% discount on bookings made before 15/02/2027, quote BRODFEST';
+
+	if ( $offer_on_all ) {
+		foreach ( $hotels as $key => $list ) {
+			foreach ( $list as $i => $hotel ) {
+				$hotels[ $key ][ $i ]['offer'] = $offer;
+			}
+		}
+	}
+
+	$area = static function ( $name, $distance, $file, $alt, $intro, $cards ) {
 		return brodfest_seed_block(
 			'area',
 			array(
@@ -176,36 +150,215 @@ function brodfest_seed_std_areas() {
 }
 
 /**
- * The Invite's area blocks, still on placeholders: areas are heading 2 and
- * their hotels heading 3.
+ * The Ibiza Hot List, word for word from Mark's V6.01 design (4 Dec 2026), in
+ * page order. Each item is a text section ('text', heading level, title,
+ * paragraphs), a text block ('block', paragraphs) or a venue group ('venues',
+ * label, introduction, venues as name and words). The venue photos are still
+ * to come from Mark: each venue's picture is an empty, editable field.
  *
  * @return array[]
  */
-function brodfest_seed_invite_areas() {
-	// Name, short name, banner label and card count, as in the Figma file.
-	$areas = array(
-		array( 'PLAYA D’EN BOSSA', 'BOSSA', 'BOSSA', 3 ),
-		array( 'TALAMANCA', 'TALAMANCA', 'TALAMANCA', 3 ),
-		array( 'CALA LLONGA', 'CALA LLONGA', 'CL', 2 ),
+function brodfest_seed_hot_list_items() {
+	return array(
+		array( 'text', 1, 'IBIZA HOT LIST', array( 'Our little black book of Ibiza favourites. From long, leisurely lunches and beautiful dinner spots to casual bites and beach-day essentials, here’s our pick of places to eat, drink, party and explore around our three recommended accommodation areas and beyond.' ) ),
+		array( 'text', 2, 'CALA LLONGA', array( 'Beyond the restaurants at the Hyde and Mondrian hotels, which are all very good, there are some other excellent dining spots around Cala Llonga that we recommend.' ) ),
+		array(
+			'venues',
+			'For something a little special',
+			'',
+			array(
+				array( 'Nūn', 'Right on Cala Llonga Beach, this stylish, relaxed restaurant specialises in wood-fired Mediterranean cooking, with fresh seafood, grilled meats and seasonal vegetables. Lovely for lunch or dinner overlooking the sea.' ),
+				array( 'Shanti', 'A contemporary take on Indian and Asian flavours, with fragrant spices, traditional tandoor cooking and inventive cocktails. A beautifully styled garden setting makes it a great choice for an evening out.' ),
+				array( 'Amante', 'Perched on the cliffs overlooking the stunning bay of Sol d’en Serra, Amante serves contemporary Mediterranean cuisine in one of Ibiza’s most spectacular settings. Perfect for a long lunch or a romantic dinner under the stars.' ),
+			),
+		),
+		array(
+			'venues',
+			'Casual bites & beach eats',
+			'',
+			array(
+				array( 'MOOS', 'A great little spot for fresh salads, sourdough sandwiches, açaí bowls and smoothies, just a stone’s throw from the beach. Perfect for a healthy lunch or a takeaway to enjoy on the sand.' ),
+				array( 'Café Nuit', 'Hippy vibes and quality home-made food makes this relaxed spot ideal for a coffee or a casual bite. Ask for “para llevar” (pronounced para ye-var) if you want it ‘to go’.' ),
+			),
+		),
+		array( 'text', 2, 'TALAMANCA', array( 'Of course, Nobu at the Nobu Hotel Ibiza Bay never disappoints, but beyond the doors of our recommended hotels, Talamanca has some fantastic restaurants to discover.' ) ),
+		array(
+			'venues',
+			'For something a little special',
+			'',
+			array(
+				array( 'Lavanda', 'A cool, vibey spot right on Talamanca Beach, with genuinely good service, delicious food and a contemporary Ibiza feel. Perfect for a leisurely lunch or dinner by the sea.' ),
+				array( 'Sa Punta', 'At the far end of Talamanca Beach, this wonderful fine-dining restaurant boasts beautiful views across the bay towards Dalt Vila, Ibiza’s historic Old Town.' ),
+				array( 'Patchwork', 'The colourful Lebanese rooftop restaurant at Sa Punta. A great alternative for sharing plates, cocktails and spectacular views.' ),
+			),
+		),
+		array(
+			'venues',
+			'Local favourites',
+			'',
+			array(
+				array( 'Fish Shack', 'Perched on the rocks at the far end of Talamanca, this unpretentious little gem serves some of the best seafood on the island. If you can get a table, it’s well worth it. They don’t take reservations, so it’s strictly first come, first served.' ),
+				array( 'Hostal Talamanca', 'A much-loved, classic Ibiza institution, right on Talamanca Beach. Unpretentious and full of local character, it’s a great spot for a leisurely paella, a glass of something chilled and a little people-watching.' ),
+				array( 'Il Giardinetto', 'If you’re craving a little comfort food, take a short stroll to Marina Botafoch, where you’ll find this Ibiza stalwart. A classic Italian restaurant serving homemade pasta and delicious daily specials.' ),
+			),
+		),
+		array( 'text', 2, 'PLAYA D’EN BOSSA', array( 'Playa d’en Bossa has a surprisingly impressive collection of high-end restaurants, from exciting culinary experiences to sophisticated beachfront dining.' ) ),
+		array(
+			'venues',
+			'For something a little special',
+			'',
+			array(
+				array( 'StreetXO Ibiza', 'From acclaimed Michelin-starred chef Dabiz Muñoz, this exciting addition to Ibiza’s dining scene is a feast for all the senses. Bold, theatrical and highly stylised, it’s anything but conventional.' ),
+				array( 'Minami', 'Located at Ushuaïa, Minami serves contemporary Japanese cuisine and sushi in a sophisticated setting.' ),
+			),
+		),
+		array(
+			'venues',
+			'Dining & beach clubs',
+			'',
+			array(
+				array( 'Beachouse', 'Effortlessly stylish beachfront dining with a relaxed, barefoot Ibiza vibe. Perfect for a long, leisurely lunch.' ),
+				array( 'Coco Beach', 'A sophisticated spot towards the southern end of Playa d’en Bossa, where the beach tends to be a little quieter, away from the buzz of the central strip.' ),
+				array( 'Nassau', 'Glamorous beachfront dining, cocktails, Mediterranean cuisine and a lively soundtrack.' ),
+				array( 'Tanit Beach', 'Stylish surroundings, Mediterranean and Asian-inspired cuisine and a more laid-back beach club experience.' ),
+				array( 'Playa Soleil', 'A beautifully styled beach club combining barefoot luxury, contemporary Mediterranean cuisine and an excellent musical offering.' ),
+				array( 'Passion Café', 'For a great smoothie, fresh juice or healthy snack, it’s hard to beat Passion Café on the main Playa d’en Bossa strip.' ),
+			),
+		),
+		array( 'block', array( 'If you fancy making a day of it, we strongly recommend booking your sunbeds or daybeds in advance.' ) ),
+		array( 'text', 2, 'REST OF IBIZA', array( 'No trip to Ibiza would be complete without a long lunch by the sea. If you fancy venturing a little further afield, here are some of our recommendations for a fabulous day on the island. Think beautiful bays, exceptional food, chilled rosé and, quite possibly, lunch that rolls into the evening.' ) ),
+		array(
+			'venues',
+			'Island Beach Clubs & Restaurants',
+			'',
+			array(
+				array( 'Aiyanna', '(Cala Nova) Overlooking the turquoise waters of Cala Nova on the island’s east coast, Aiyanna combines colourful bohemian styling with fresh, contemporary Mediterranean cuisine.' ),
+				array( 'Cala Bassa Club', '(Cala Bassa) Set on one of the island’s most beautiful sandy bays, surrounded by ancient sabina trees and crystal-clear waters. With several dining options, from Mediterranean seafood and paella to sushi and more casual bites, this is a great choice for an entire day at the beach.' ),
+				array( 'Blue Marlin', '(Cala Jondal) One of Ibiza’s best-known beach clubs. Expect a glamorous crowd, yachts anchored in the bay, DJs, cocktails and a livelier atmosphere as the afternoon progresses. If you’re looking for the full, high-energy Ibiza beach club experience, this is one to consider.' ),
+				array( 'Tropicana', '(Cala Jondal) A long-established Ibiza favourite offering a more relaxed, traditional beach club experience than some of its glamorous neighbours. Excellent for fresh fish, seafood and classic Spanish rice dishes, with friendly service and an easy-going atmosphere. A lovely spot to while away an afternoon.' ),
+			),
+		),
+		array( 'block', array( 'The Brodfest tip: If you’re planning to spend the day at the beach, we recommend booking your sunbeds or daybeds in advance, as well as your restaurant table. Check directly with each venue for beach reservations, prices and any minimum spend requirements.' ) ),
+		array( 'text', 2, 'IBIZA TOWN & DALT VILA', array( 'Away from the beaches, Ibiza Town (Eivissa) has a charm entirely of its own. A wonderful mix of Mediterranean street life, independent boutiques, bustling squares, stylish bars and restaurants, all overlooked by the spectacular fortified old town of Dalt Vila, a UNESCO World Heritage Site.', 'It’s well worth dedicating an afternoon or evening to exploring the town, soaking up the atmosphere and discovering a different side of Ibiza.' ) ),
+		array(
+			'venues',
+			'Cocktails & aperitifs',
+			'',
+			array(
+				array( 'Room Service', 'Tucked away near the port, this intimate, stylish little hideaway has a fabulous cocktail offering and eclectic, vintage-inspired interiors. A very cool spot to start or finish an evening.' ),
+				array( 'UP', 'Head to the rooftop of The Standard Hotel for cocktails, great music and wonderful views of Dalt Vila. Particularly lovely as the sun goes down.' ),
+				array( 'Jara', 'Downstairs at The Standard, Jara is a buzzy, stylish meeting place with outdoor seating on Vara de Rey, perfect for a pre-dinner drink and a spot of people-watching.' ),
+				array( 'Montesol', 'One of Ibiza’s most iconic hotels and the first in Ibiza Town, opened in 1933. Now beautifully reinvented by the Experimental Group, its rooftop cocktail bar offers stunning views across the old town and harbour.' ),
+			),
+		),
+		array(
+			'venues',
+			'Where to eat',
+			'',
+			array(
+				array( 'El Náutico', 'Just beside the ferry port, this excellent Spanish restaurant serves traditional Mediterranean dishes with an Ibizan influence, showcasing local and seasonal produce. Wonderful views across the harbour towards Dalt Vila.' ),
+				array( 'La Oliva', 'A longstanding Dalt Vila favourite serving Mediterranean cuisine with international influences. Grab a table on its cobbled street terrace and enjoy the theatre of the old town unfolding around you.' ),
+				array( 'La Dispensa', 'Quirky, creative and full of character, with wonderfully eclectic interiors and an imaginative fusion menu. A lovely choice for dinner in the heart of Dalt Vila.' ),
+			),
+		),
+		array(
+			'venues',
+			'Plaça del Sol',
+			'One of our favourite little corners of Dalt Vila, this charming square offers beautiful views over the rooftops and harbour of Ibiza Town. There are several lovely spots in and around the square to enjoy a drink or something to eat.',
+			array(
+				array( 'Plaza del Sol', 'A beautiful, leafy terrace with panoramic views and a varied Mediterranean menu. Particularly atmospheric for an alfresco dinner under the stars.' ),
+				array( 'Ca’n Raio', 'A more informal spot for tapas, sharing plates and a relaxed drink.' ),
+				array( 'S’Escalinata', 'Just off the square, this wonderfully laid-back bar has colourful cushions and beanbags scattered along the historic stone steps. Great for cocktails, casual bites and a little bohemian Ibiza magic.' ),
+			),
+		),
+		array( 'block', array( 'Beyond our recommendations, Dalt Vila is simply wonderful for exploring. Lose yourself amongst the winding cobbled streets, discover hidden squares and little boutiques, and take your pick from the many restaurants, bars and ice cream parlours along the way.', 'The Brodfest tip: Leave the heels at home for this one – those beautiful cobbled streets can be quite a challenge!' ) ),
+		array( 'text', 2, 'IBIZA NIGHT CLUBS', array( 'Ibiza is synonymous with dance music and is home to some of the most iconic clubs in the world. From legendary dancefloors and intimate venues to spectacular open-air parties and vast, technologically advanced superclubs, there’s something for every kind of clubber.' ) ),
+		array(
+			'venues',
+			'Ibiza Town & Marina Botafoch',
+			'',
+			array(
+				array( 'Pacha', 'The quintessential Ibiza club. With its iconic cherries, glamorous crowd and history dating back to 1973, Pacha remains an institution and an essential part of the island’s clubbing heritage.' ),
+				array( 'Chinois', 'Located within the Ibiza Gran Hotel complex, Chinois offers a more intimate, sophisticated clubbing experience. Opulent interiors, an impressive sound system and a brilliantly curated musical offering.' ),
+			),
+		),
+		array(
+			'venues',
+			'San Rafael',
+			'',
+			array(
+				array( 'Amnesia', 'One of the original Ibiza superclubs, Amnesia celebrated its 50th anniversary in 2026. Famous for its legendary Terrace and Main Room, it’s a true institution of electronic music, where dancing until the early hours is practically a rite of passage.' ),
+				array( '[UNVRS]', '(Universe) Built on the site of the former Privilege nightclub, this next-generation ‘hyperclub’ takes clubbing to another level. Expect extraordinary production, cutting-edge technology, immersive visuals and some of the biggest names in electronic music.' ),
+			),
+		),
+		array(
+			'venues',
+			'Playa d’en Bossa',
+			'',
+			array(
+				array( 'Hï Ibiza', 'A world-class superclub with spectacular sound and light production, multiple dancefloors and international DJ talent. Even the toilets have their own DJ!' ),
+				array( 'Ushuaïa', 'Ibiza’s iconic open-air daytime party venue. Huge stage productions, superstar DJs and thousands of people dancing under the Ibiza sky, from late afternoon into the evening.' ),
+			),
+		),
+		array(
+			'venues',
+			'San Antonio area',
+			'',
+			array(
+				array( '528 Ibiza', 'Nestled amongst the pine-covered hills of Benimussa, on the outskirts of San Antonio, 528 offers a wonderfully different setting for dancing. With open-air spaces and indoor dancefloors, it’s a fabulous place to party away from the main resort areas.' ),
+				array( 'Pikes', 'Part of the same family as 528, the legendary Pikes is arguably one of the most characterful party destinations on the island. Steeped in rock ’n’ roll history, this wonderfully eccentric boutique hotel is home to the intimate Freddies nightclub. A little slice of authentic, anything-goes Ibiza.' ),
+			),
+		),
+		array( 'text', 2, 'WHAT’S ON?', array( 'Each club has its own weekly programme of parties, promoters, DJ residencies and special guests, so the music and atmosphere can vary enormously from one night to the next.', 'For the full rundown of who’s playing where during your stay, we recommend checking out the Ibiza Spotlight Party Calendar: https://www.ibiza-spotlight.com/night/events', 'The Brodfest tip: Choose your night based on the music you love, not just the club itself. We recommend booking tickets in advance for the more popular parties.' ) ),
+		array( 'text', 2, 'MAKE IBIZA YOUR OWN', array( 'If you’d like a little help creating your perfect Ibiza itinerary around Brodfest, our concierge is on hand to assist. From restaurant reservations and beach club bookings to VIP tables, transport and any other services you might need during your stay, we can help you make the most of your time on the island.', 'Simply get in touch with the Brodfest team at concierge@brodfest.net' ) ),
 	);
+}
 
-	return array_map(
-		static function ( $area ) {
-			return brodfest_seed_block(
-				'area',
-				array(
-					'name'            => $area[0],
-					'headingLevel'    => 2,
-					'imageLabel'      => 'PICTURE OF ' . $area[2],
-					'imageDecorative' => true,
-					'intro'           => 'INFO ON ' . $area[1] . " AREA... Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut\nlabore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea",
-					'quoteCode'       => 'BRODFEST',
-					'hotels'          => brodfest_seed_placeholder_cards( $area[3], 'HOTEL NAME' ),
+/**
+ * The Ibiza Hot List's blocks.
+ *
+ * @return array[]
+ */
+function brodfest_seed_hot_list() {
+	$blocks = array();
+
+	foreach ( brodfest_seed_hot_list_items() as $item ) {
+		if ( 'text' === $item[0] ) {
+			$blocks[] = brodfest_seed_text(
+				$item[2],
+				$item[3],
+				1 === $item[1] ? array() : array(
+					'headingLevel' => $item[1],
+					'titleStyle'   => 'subtitle',
 				)
 			);
-		},
-		$areas
-	);
+		} elseif ( 'block' === $item[0] ) {
+			$blocks[] = brodfest_seed_block( 'text-block', array( 'paragraphs' => $item[1] ) );
+		} else {
+			$blocks[] = brodfest_seed_block(
+				'venue-group',
+				array(
+					'name'   => $item[1],
+					'intro'  => $item[2],
+					'venues' => array_map(
+						static function ( $venue ) {
+							return array(
+								'name'            => $venue[0],
+								'text'            => $venue[1],
+								'image'           => '',
+								'imageId'         => 0,
+								'imageAlt'        => '',
+								'imageDecorative' => true,
+							);
+						},
+						$item[3]
+					),
+				)
+			);
+		}
+	}
+
+	return $blocks;
 }
 
 /**
@@ -274,7 +427,7 @@ function brodfest_seed_blocks( $slug, $site ) {
 					array(
 						'artwork' => $invite ? 'invitation' : 'save-the-date',
 						// Two lines, breaking after "Ibiza" (client, 6 Nov 2026).
-						'note'    => $invite ? 'Please RSVP to confirm attendance' : str_replace( 'Brodfest Ibiza ', "Brodfest Ibiza\n", brodfest_seed_copy( 'invitation' ) ),
+						'note'    => $invite ? '' : str_replace( 'Brodfest Ibiza ', "Brodfest Ibiza\n", brodfest_seed_copy( 'invitation' ) ),
 					),
 					// Hidden for now (Luke, 9 Nov 2026); see brodfest_show_calendar().
 					array( brodfest_seed_block( 'add-to-calendar' ) )
@@ -283,16 +436,19 @@ function brodfest_seed_blocks( $slug, $site ) {
 
 		case 'celebrate':
 			if ( $invite ) {
+				$copy = brodfest_seed_copy( 'celebrate' );
+
 				return array(
 					brodfest_seed_block(
 						'photo-strip',
 						array(
-							'image'           => BRODFEST_PLUGIN_IMAGE . 'assets/img/celebrate-strip.jpg',
-							'imageDecorative' => true,
+							'image'    => BRODFEST_PLUGIN_IMAGE . 'assets/img/celebration-strip.jpg',
+							'imageAlt' => 'A strip of five photographs: a model in gold among golden palm fronds, a golden sunburst, an aerialist in white silk, a figure in an embroidered cloak framed by a mirrored ring at sunset, and dancers silhouetted against a moon',
 						)
 					),
-					brodfest_seed_text( 'CELEBRATE', array( brodfest_lorem( 3 ), brodfest_lorem( 3 ) ) ),
-					brodfest_seed_text( 'DRESS CODE', array( 'Black, gold Ibiza bold' ), array( 'headingLevel' => 2 ) ),
+					// Desktop breaks the second paragraph after its first sentence, as Mark's design does.
+					brodfest_seed_text( 'CELEBRATION', array( $copy[0], preg_replace( '/island of Ibiza\.[\s\x{00A0}]+(?=A[\s\x{00A0}]stunningly)/u', "island of Ibiza.\n", $copy[1], 1 ) ) ),
+					brodfest_seed_text( 'DRESS CODE', array( brodfest_seed_copy( 'dress_code' ) ), $sub ),
 				);
 			}
 
@@ -304,27 +460,19 @@ function brodfest_seed_blocks( $slug, $site ) {
 		case 'can-sakhara-story':
 			return array(
 				brodfest_seed_block( 'story-banner' ),
-				brodfest_seed_text( 'CAN SAKHARA STORY', array( brodfest_lorem( 3 ), brodfest_lorem( 3 ) ) ),
-				brodfest_seed_block( 'feature-image', array( 'placeholderLabel' => 'NIGHT TIME VILLA SHOT' ) ),
+				brodfest_seed_text( 'CAN SAKHARA STORY', brodfest_seed_copy( 'story' ), array( 'bodyStyle' => 'story' ) ),
+				brodfest_seed_block(
+					'feature-image',
+					array(
+						'image'    => BRODFEST_PLUGIN_IMAGE . 'assets/img/story-villa.jpg',
+						'imageAlt' => 'Can Sakhara at dusk, its lit terraces and pool beneath the pyramid-shaped hill',
+					)
+				),
 			);
 
 		case 'accommodation':
-			if ( $invite ) {
-				return array_merge(
-					array(
-						brodfest_seed_text(
-							'ACCOMMODATION',
-							array(
-								"INFO ON ACCOM..Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et\ndolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea",
-							)
-						),
-						brodfest_seed_block( 'map', array( 'placeholderLabel' => 'MAP' ) ),
-					),
-					brodfest_seed_invite_areas(),
-					array( brodfest_seed_text( 'GETTING HERE', array( brodfest_lorem( 3 ) ), array( 'headingLevel' => 2 ) ) )
-				);
-			}
-
+			// V6.01's Information is the live page's copy and hotels, with the
+			// discount line on every hotel.
 			return array_merge(
 				array(
 					brodfest_seed_text( 'INFORMATION' ),
@@ -344,48 +492,13 @@ function brodfest_seed_blocks( $slug, $site ) {
 						)
 					),
 				),
-				brodfest_seed_std_areas()
+				brodfest_seed_std_areas( $invite )
 			);
 
 		case 'recommendations':
-			return array(
-				brodfest_seed_text(
-					'RECOMMENDATIONS',
-					array(
-						"INFO ON RECS..Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et\ndolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea",
-					)
-				),
-				brodfest_seed_block(
-					'category',
-					array(
-						'name'   => 'BEACH CLUBS',
-						'places' => brodfest_seed_placeholder_cards( 3, 'NAME' ),
-					)
-				),
-				brodfest_seed_block(
-					'category',
-					array(
-						'name'   => 'RESTAURANTS',
-						'places' => brodfest_seed_placeholder_cards( 3, 'NAME' ),
-					)
-				),
-			);
+			return brodfest_seed_hot_list();
 
 		case 'enquiries':
-			if ( $invite ) {
-				return array(
-					brodfest_seed_text( 'GENERAL ENQUIRIES', array( brodfest_lorem( 2 ) ), array( 'email' => 'info@brodfest.net' ) ),
-					brodfest_seed_text(
-						'PRIVATE CONCIERGE',
-						array( brodfest_lorem( 3 ) ),
-						array(
-							'headingLevel' => 2,
-							'email'        => 'concierge@brodfest.net',
-						)
-					),
-				);
-			}
-
 			return array(
 				// The emails are in the copy, as links (client, 6 Nov 2026).
 				brodfest_seed_text( 'ENQUIRIES', array( brodfest_seed_copy( 'enquiries' ) ) ),

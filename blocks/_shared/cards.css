@@ -235,3 +235,33 @@
     display: flex;
   }
 }
+
+/* ---- Invite (V5.01): cards in a grid, a hotspots picture -- */
+
+/* A grid does not swipe: the cards wrap onto rows, centred, with no dots. */
+.bf-cards--grid .bf-cards__track {
+  width: auto;
+  max-width: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  overflow: visible;
+  row-gap: calc(80 * var(--u));
+}
+
+/* A card with both a Book and an Info link stacks them. */
+.bf-card .bf-button--info {
+  margin-top: calc(20 * var(--u));
+}
+
+.bf-category .bf-banner {
+  margin-inline: auto;
+}
+
+@media (min-width: 1024px) {
+  .bf-cards--grid .bf-cards__track {
+    max-width: calc(100% - 36 * var(--u));
+    margin: 0 auto;
+    padding: 0;
+    column-gap: calc(92 * var(--u));
+  }
+}

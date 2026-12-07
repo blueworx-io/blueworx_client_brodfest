@@ -109,3 +109,15 @@
     margin-top: calc(84 * var(--u));
   }
 }
+
+/* The Invite has no line under the lettering (V5.01), but keeps the space it
+   takes, as Mark's design does. */
+.bf-home--no-note {
+  padding-bottom: calc(78 * var(--u));
+}
+
+@media (min-width: 768px) {
+  .bf-home--no-note {
+    padding-bottom: calc(143 * var(--u));
+  }
+}

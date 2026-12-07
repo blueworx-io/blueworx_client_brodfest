@@ -18,6 +18,7 @@ const STD_PAGES = {
 const SECTION_BLOCKS = [
   'add-to-calendar',
   'area',
+  // The old Recommendations section, kept (hidden from the inserter) for pages that hold one.
   'category',
   'feature-image',
   'hero-video',
@@ -29,7 +30,9 @@ const SECTION_BLOCKS = [
   'site-footer',
   'site-header',
   'story-banner',
+  'text-block',
   'text-section',
+  'venue-group',
 ];
 
 // Signed in as an admin, a REST helper that carries the nonce.
@@ -109,7 +112,8 @@ test('a list with nothing in it, or a section with no words, leaves itself out',
   expect(oneHotel).not.toContain('bf-cards__dots');
 
   expect((await api.render('text-section', {})).trim()).toBe('');
-  expect((await api.render('category', { name: '' })).trim()).toBe('');
+  expect((await api.render('venue-group', {})).trim()).toBe('');
+  expect((await api.render('text-block', {})).trim()).toBe('');
   expect((await api.render('photo-strip', {})).trim()).toBe('');
   expect((await api.render('map', {})).trim()).toBe('');
   expect((await api.render('feature-image', {})).trim()).toBe('');
@@ -191,7 +195,7 @@ test('the Invite stays private while the Save the Date is live', async ({ browse
   try {
     // Its pages hold nothing of the Invite's.
     const pages = await (await visitor.request.get('/wp-json/wp/v2/pages?per_page=100')).json();
-    expect(JSON.stringify(pages)).not.toContain('Lorem ipsum');
+    expect(JSON.stringify(pages)).not.toContain('Saqqara');
     const story = pages.find((p) => p.slug === 'can-sakhara-story');
     expect(story.content.rendered.trim()).toBe('');
 
@@ -199,9 +203,9 @@ test('the Invite stays private while the Save the Date is live', async ({ browse
     const held = await visitor.request.get('/wp-json/wp/v2/brodfest-held-pages?status=private');
     expect([400, 401, 403]).toContain(held.status());
     const listed = await (await visitor.request.get('/wp-json/wp/v2/brodfest-held-pages')).json();
-    expect(JSON.stringify(listed)).not.toContain('Lorem ipsum');
-    const search = await (await visitor.request.get('/wp-json/wp/v2/search?search=Lorem')).json();
-    expect(JSON.stringify(search)).not.toContain('Lorem');
+    expect(JSON.stringify(listed)).not.toContain('Saqqara');
+    const search = await (await visitor.request.get('/wp-json/wp/v2/search?search=Saqqara')).json();
+    expect(JSON.stringify(search)).not.toContain('Saqqara');
   } finally {
     await visitor.close();
   }
@@ -226,7 +230,7 @@ test('switching the live site swaps the blocks, and switching back restores them
   try {
     // Now the pages themselves hold the Invite's blocks.
     const celebrate = (await api.page('celebrate')).raw;
-    expect(celebrate).toContain('"title":"CELEBRATE"');
+    expect(celebrate).toContain('"title":"DRESS CODE"');
     expect(celebrate).toContain('wp:brodfest/photo-strip');
     expect((await api.page('can-sakhara-story')).raw).toContain('wp:brodfest/story-banner');
 
@@ -345,7 +349,7 @@ test('a held-back page cannot be published, so it can never be read through the 
     const seen = await visitor.request.get(`/wp-json/wp/v2/brodfest-held-pages/${held.id}`);
     expect([401, 403, 404]).toContain(seen.status());
     const listed = await (await visitor.request.get('/wp-json/wp/v2/brodfest-held-pages')).json();
-    expect(JSON.stringify(listed)).not.toContain('CELEBRATE');
+    expect(JSON.stringify(listed)).not.toContain('five photographs');
   } finally {
     await visitor.close();
   }
@@ -369,7 +373,7 @@ test('a tab opened before the live site was switched cannot save over the new bl
     expect(await count()).toBeGreaterThan(before);
     const stale = await save(before);
     expect(stale.status).toBe(409);
-    expect((await api.page('celebrate')).raw).toContain('"title":"CELEBRATE"');
+    expect((await api.page('celebrate')).raw).toContain('"title":"DRESS CODE"');
   } finally {
     await chooseSite(page, 'Save the Date');
   }
@@ -386,7 +390,7 @@ test('a held-back page that was deleted is made again, and the administrator is 
   await chooseSite(page, 'Invite');
   try {
     // The switch still happened, from the starting content, and the page has its copy again.
-    expect((await api.page('celebrate')).raw).toContain('"title":"CELEBRATE"');
+    expect((await api.page('celebrate')).raw).toContain('"title":"DRESS CODE"');
     expect(await heldPageOf(api, 'Celebrate')).toBeDefined();
     await page.goto('/wp-admin/edit.php?post_type=page');
     await expect(page.getByText('made again from the starting content')).toBeVisible();
@@ -433,6 +437,130 @@ test('a revision made before the live site was switched cannot be restored over 
     const refused = await restore();
     expect(refused.status()).toBe(409);
     expect(await refused.text()).toContain('from the other site');
+  } finally {
+    await chooseSite(page, 'Save the Date');
+  }
+});
+
+// The V6.01 Invite sections (card 14), named as Mark's Figma components are.
+test('the photo strip is a list of up to five pictures, each with alt text', async ({ page }) => {
+  const api = await restFor(page);
+  const pic = (n, extra = {}) => ({ image: `https://example.com/${n}.jpg`, imageAlt: `Picture ${n}`, ...extra });
+
+  const five = await api.render('photo-strip', { images: [1, 2, 3, 4, 5].map((n) => pic(n)) });
+  expect((five.match(/<img /g) || []).length).toBe(5);
+  expect(five).toContain('alt="Picture 3"');
+
+  // A sixth is never drawn, and a decorative picture has empty alt text.
+  const six = await api.render('photo-strip', { images: [1, 2, 3, 4, 5, 6].map((n) => pic(n, n === 2 ? { imageDecorative: true } : {})) });
+  expect((six.match(/<img /g) || []).length).toBe(5);
+  expect(six).not.toContain('Picture 2');
+  expect(six).not.toContain('Picture 6');
+
+  // A list with no pictures in it draws nothing; the one-picture strip still works.
+  expect((await api.render('photo-strip', { images: [{ image: '' }] })).trim()).toBe('');
+  expect(await api.render('photo-strip', { image: 'https://example.com/a.jpg', imageAlt: 'Old strip' })).toContain('alt="Old strip"');
+});
+
+test('a venue group has a label, an optional introduction and venue cards with no buttons', async ({ page }) => {
+  const api = await restFor(page);
+  const venues = [
+    { name: 'NŪN', text: 'Right on the beach.', image: 'https://example.com/n.jpg', imageAlt: 'The restaurant on the beach' },
+    { name: 'SHANTI', text: 'A garden setting.' },
+  ];
+
+  const out = await api.render('venue-group', { name: 'For something a little special', intro: 'One of our favourite corners.', venues });
+  expect(out).toContain('For something a little special');
+  expect(out).toContain('One of our favourite corners.');
+  expect(out).toContain('alt="The restaurant on the beach"');
+  expect(out).toContain('<h3');
+  expect(out).toContain('NŪN');
+  // As designed, a venue has no Book or Info button.
+  expect(out).not.toContain('bf-button');
+  expect(out).toContain('bf-cards--wrap');
+  expect(out).toContain('data-bf-carousel');
+
+  // No introduction, no intro line; no venues, only the label; no label and no venues, nothing.
+  expect(await api.render('venue-group', { name: 'Local favourites', venues })).not.toContain('bf-venues__intro');
+  const bare = await api.render('venue-group', { name: 'Local favourites' });
+  expect(bare).toContain('Local favourites');
+  expect(bare).not.toContain('bf-cards');
+  expect((await api.render('venue-group', {})).trim()).toBe('');
+});
+
+test('a saved Hotspots section still shows its picture, introduction, Info links and grid', async ({ page }) => {
+  const api = await restFor(page);
+  const out = await api.render('category', {
+    name: 'Beach clubs',
+    image: 'https://example.com/b.jpg',
+    imageAlt: 'The beach',
+    intro: 'Where we spend the day.',
+    layout: 'grid',
+    infoLabel: 'MORE',
+    places: [{ name: 'BLUE MARLIN', text: 'On the sand.', url: 'https://example.com/book', infoUrl: 'https://example.com/info' }],
+  });
+  expect(out).toContain('alt="The beach"');
+  expect(out).toContain('Where we spend the day.');
+  expect(out).toContain('bf-cards--grid');
+  expect(out).toContain('bf-button--info');
+  expect(out).toContain('MORE');
+});
+
+test('a text block is paragraphs only, and draws nothing when empty', async ({ page }) => {
+  const api = await restFor(page);
+  const out = await api.render('text-block', { paragraphs: ['First words.', '', 'The Brodfest tip: book ahead.'] });
+  expect((out.match(/<p /g) || []).length).toBe(2);
+  expect(out).not.toMatch(/<h[1-6]/);
+  expect((await api.render('text-block', { paragraphs: [] })).trim()).toBe('');
+});
+
+test('a text section can use the story body style', async ({ page }) => {
+  const api = await restFor(page);
+  expect(await api.render('text-section', { title: 'CAN SAKHARA STORY', paragraphs: ['Words.'], bodyStyle: 'story' })).toContain('bf-text--story');
+  expect(await api.render('text-section', { title: 'CAN SAKHARA STORY', paragraphs: ['Words.'] })).not.toContain('bf-text--story');
+});
+
+// What each Invite page holds, in order, as Mark's V6.01 pages draw them.
+const INVITE_PAGES = {
+  home: ['opening', 'hero-video', 'home-lettering', 'add-to-calendar'],
+  celebrate: ['photo-strip', 'text-section', 'text-section'],
+  'can-sakhara-story': ['story-banner', 'text-section', 'feature-image'],
+  accommodation: ['text-section', 'text-section', 'text-section', 'map', 'area', 'area', 'area'],
+  recommendations: [
+    'text-section', 'text-section', 'venue-group', 'venue-group',
+    'text-section', 'venue-group', 'venue-group',
+    'text-section', 'venue-group', 'venue-group', 'text-block',
+    'text-section', 'venue-group', 'text-block',
+    'text-section', 'venue-group', 'venue-group', 'venue-group', 'text-block',
+    'text-section', 'venue-group', 'venue-group', 'venue-group', 'venue-group', 'text-section', 'text-section',
+  ],
+  enquiries: ['text-section', 'text-section'],
+};
+
+test('the Invite pages are built from the V6.01 design, with the menu it names', async ({ page }) => {
+  const api = await restFor(page);
+
+  try {
+    await chooseSite(page, 'Invite');
+    for (const [slug, names] of Object.entries(INVITE_PAGES)) {
+      const { raw } = await api.page(slug);
+      expect(blockNames(raw), slug).toEqual(names);
+      expect(raw, `${slug} has no placeholder words`).not.toMatch(/Lorem ipsum|PICTURE OF|INFO ON|NIGHT TIME VILLA/);
+    }
+
+    await skipIntro(page);
+    await page.goto('/');
+    await page.click('[data-bf-menu-toggle]');
+    const items = await page.$$eval('.bf-menu__items a', (els) => els.map((el) => el.textContent.trim()));
+    expect(items).toEqual(['CELEBRATION', 'CAN SAKHARA STORY', 'INFORMATION', 'IBIZA HOT LIST', 'ENQUIRIES']);
+
+    // The home page's line under the lettering is not in V5.01.
+    await page.goto('/');
+    await expect(page.locator('.bf-home__note')).toHaveCount(0);
+    // The Hot List is one title, then headings that never skip a level, and no buttons.
+    await expectHeadingsInOrder(page, '/recommendations/');
+    await expect(page.locator('main h1')).toHaveText('IBIZA HOT LIST');
+    await expect(page.locator('.bf-card .bf-button')).toHaveCount(0);
   } finally {
     await chooseSite(page, 'Save the Date');
   }

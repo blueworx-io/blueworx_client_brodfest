@@ -5,7 +5,7 @@
 	"title": "Area section",
 	"category": "brodfest",
 	"icon": "location",
-	"description": "One area to stay in: its name, how far away it is, a banner picture, an introduction and the hotels, in a row that swipes on a phone.",
+	"description": "One area to stay in: its name, how far away it is, a banner picture, an introduction and the hotels, in a row that swipes on a phone or in a grid.",
 	"keywords": [
 		"area",
 		"hotels",
@@ -65,6 +65,10 @@
 		"bookLabel": {
 			"type": "string",
 			"default": ""
+		},
+		"layout": {
+			"type": "string",
+			"default": "carousel"
 		},
 		"hotels": {
 			"type": "array",

@@ -13,6 +13,7 @@
 @import "../../../blocks/text-section/style.css";
 @import "../../../blocks/_shared/media.css";
 @import "../../../blocks/_shared/cards.css";
+@import "../../../blocks/venue-group/style.css";
 @import "../../../blocks/rsvp-form/style.css";
 
 @source "../../../blocks";

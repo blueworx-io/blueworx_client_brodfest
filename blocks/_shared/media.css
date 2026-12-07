@@ -11,7 +11,7 @@
 .bf-strip img {
   display: block;
   width: 100%;
-  height: calc(300 * var(--u));
+  height: calc(201 * var(--u));
   object-fit: cover;
 }
 
@@ -61,9 +61,14 @@ body.brodfest .bf-story-banner svg {
   object-fit: cover;
 }
 
+/* Mark's V6.01 villa photo is 1760 by 920. */
 .bf-feature {
-  margin: calc(129 * var(--u)) var(--bf-gutter) 0;
-  aspect-ratio: 1356 / 567;
+  margin: calc(158 * var(--u)) var(--bf-gutter) 0;
+  aspect-ratio: 1760 / 920;
+}
+
+main:has(> .bf-feature:last-child) {
+  padding-bottom: calc(49 * var(--u));
 }
 
 /* The map slot: same width as the area banners. */
@@ -103,11 +108,16 @@ body.brodfest .bf-story-banner svg {
     height: calc(502 * var(--u));
   }
 
+  /* Mark's V6.01 villa photo: 880.6 by 460.1 at 1440, 157 below the text. */
   .bf-feature {
-    width: min(calc(1356 * var(--u)), var(--bf-column));
-    height: calc(567 * var(--u));
+    width: min(calc(1174 * var(--u)), var(--bf-column));
+    height: calc(613.5 * var(--u));
     aspect-ratio: auto;
-    margin: calc(175 * var(--u)) auto 0;
+    margin: calc(209 * var(--u)) auto 0;
+  }
+
+  main:has(> .bf-feature:last-child) {
+    padding-bottom: calc(64 * var(--u));
   }
 
   .bf-feature .bf-placeholder-label {
@@ -127,4 +137,16 @@ body.brodfest .bf-story-banner svg {
     height: 100%;
     object-fit: cover;
   }
+}
+
+/* ---- Invite (V6.01): the photo strip as five pictures --------------------- */
+
+/* A strip of several pictures: they share the width, side by side. */
+.bf-strip--many {
+  display: flex;
+}
+
+.bf-strip--many img {
+  flex: 1 1 0;
+  min-width: 0;
 }

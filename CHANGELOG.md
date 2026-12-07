@@ -5,6 +5,33 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.1] - 2026-12-06
+
+### Fixed
+
+- A page that already holds a Hotspots section keeps its banner picture, introduction, Info links and grid layout. The section stays out of the "add block" list for new pages.
+- An Invite update that was left half done by the earlier test version is now finished on the next visit, instead of being skipped.
+
+## [0.18.0] - 2026-12-05
+
+### Changed
+
+- The Invite's pages now follow Mark's signed-off V6.01 design, with his words word for word. Home: no line under the "Invitation" lettering. Celebration: the five-picture photo strip above the text, and Dress Code. Can Sakhara Story: Mark's three paragraphs, set in his tighter lines, and the villa photo. Information: the same words and hotels as the Save the Date, with the discount line under every hotel. Enquiries: the Save the Date's words, with the Private Concierge. The Invite's menu now reads Celebration, Can Sakhara Story, Information, Ibiza Hot List, Enquiries.
+- Ibiza Hot List replaces Ibiza Recommendations. It is Mark's page of venues, built as he drew it: area headings, groups of venue cards (a picture, a name and a few words, no Book or Info buttons) and "Brodfest tip" paragraphs. On a phone the cards swipe, with dots, like the hotels.
+- A site that was set up before this version gets the new Invite pages once, on its next visit, but only for a page that is still exactly as it was set up. A page someone has changed in any way (a word, a picture, a section added) is left exactly as it is, and the old version of a replaced page stays in its revisions.
+
+### Added
+
+- Two new sections, named as in Mark's Figma: **Venue group** (a small label, an optional introduction and one to six venue cards, each with a picture, name and words) and **Text block** (a few paragraphs with no title). Text section has a "Story" body style, and the photo strip can hold five pictures, each with its own alt text, in place of one.
+
+### Removed
+
+- The Invite's grey placeholder pictures and lorem ipsum words. The old Recommendations section is no longer offered for new pages, but a page that already holds one still draws it.
+
+### Not done yet
+
+- The invite video and the Hot List venue photos are still placeholders in Mark's design, so the home video shows "Video to come" and the venue pictures are plain gold blocks until they are chosen in the editor. The Celebration photo strip is Mark's picture of all five photos together, with a pin icon on the second one: it needs clean photos from Mark.
+
 ## [0.17.6] - 2026-12-01
 
 ### Changed

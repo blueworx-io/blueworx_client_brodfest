@@ -5,7 +5,7 @@
 	"title": "Recommendations section",
 	"category": "brodfest",
 	"icon": "star-filled",
-	"description": "A group of recommendations (beach clubs, restaurants…): its name and a row of places that swipes on a phone.",
+	"description": "The old Recommendations (Hotspots) section, kept so a page that already holds one still draws, with its picture, introduction, Info links and grid. It is no longer offered for new pages: use Venue group.",
 	"keywords": [
 		"recommendations",
 		"places",
@@ -26,6 +26,34 @@
 			"type": "string",
 			"default": ""
 		},
+		"layout": {
+			"type": "string",
+			"default": "carousel"
+		},
+		"image": {
+			"type": "string",
+			"default": ""
+		},
+		"imageId": {
+			"type": "integer",
+			"default": 0
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": ""
+		},
+		"imageDecorative": {
+			"type": "boolean",
+			"default": false
+		},
+		"intro": {
+			"type": "string",
+			"default": ""
+		},
+		"infoLabel": {
+			"type": "string",
+			"default": ""
+		},
 		"places": {
 			"type": "array",
 			"default": [],
@@ -35,6 +63,7 @@
 		}
 	},
 	"supports": {
+		"inserter": false,
 		"html": false,
 		"align": false,
 		"color": false,

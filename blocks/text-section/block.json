@@ -45,6 +45,10 @@
 		"note": {
 			"type": "string",
 			"default": ""
+		},
+		"bodyStyle": {
+			"type": "string",
+			"default": "default"
 		}
 	},
 	"supports": {
