@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 test('the header is 127.5 tall from tablets up, and phones keep the mobile 207', async ({ page }) => {
   for (const [width, height] of [[1920, 127.5], [1280, 127.5], [1024, 127.5], [900, 127.5], [768, 127.5], [767, 207]]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/celebrate/');
+    await page.goto('/celebration/');
     const box = await page.locator('.bf-header').boundingBox();
     expect(box.height, `header at ${width}`).toBe(height);
   }
@@ -23,7 +23,7 @@ test('the header is 127.5 tall from tablets up, and phones keep the mobile 207',
 test('the header keeps at least the mobile 48 (36 on desktop) from either edge', async ({ page }) => {
   for (const width of [768, 900, 1023, 1024, 1280, 1199]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/celebrate/');
+    await page.goto('/celebration/');
     const toggle = await page.locator('.bf-header__toggle').boundingBox();
     const pill = await page.locator('.bf-header .bf-pill').boundingBox();
     expect(Math.round(toggle.x), `menu button at ${width}`).toBeGreaterThanOrEqual(36);
@@ -34,7 +34,7 @@ test('the header keeps at least the mobile 48 (36 on desktop) from either edge',
 test('the menu button and RSVP sit level with the logo, centred in the header', async ({ page }) => {
   for (const width of [1920, 1280, 1024, 900, 768]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/celebrate/');
+    await page.goto('/celebration/');
     const header = await page.locator('.bf-header').boundingBox();
     const middle = header.y + header.height / 2;
     for (const selector of ['.bf-header__toggle', '.bf-header .bf-pill', '.bf-header__logo']) {
@@ -83,7 +83,7 @@ test('the home page uses the copy document line about the invitation', async ({ 
 });
 
 test('Celebration has the new copy and the dress code; transport has moved to Information', async ({ page }) => {
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   await expect(page.locator('h1')).toHaveText('CELEBRATION');
   await expect(page.locator('.bf-body').first()).toContainText('Ibiza is calling.');
   await expect(page.locator('h2')).toHaveText(['DRESS CODE']);
@@ -94,7 +94,7 @@ test('Celebration has the new copy and the dress code; transport has moved to In
 });
 
 test('Information has the real hotels, with only Cala Llonga discounted', async ({ page }) => {
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   await expect(page.locator('h1')).toHaveText('INFORMATION');
   await expect(page.locator('.bf-area h3.bf-area__name')).toHaveText(["PLAYA D’EN BOSSA", 'TALAMANCA', 'CALA LLONGA']);
   await expect(page.locator('.bf-card__name')).toHaveText([
@@ -112,7 +112,7 @@ test('Information has the real hotels, with only Cala Llonga discounted', async 
 
 test('each row of hotels has its BOOK buttons in line, whatever the length of the copy', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   await expect(page.locator('.bf-card a[href*="amaibiza"]')).toHaveAttribute('href', 'https://www.amaibiza.com/');
   for (const area of await page.locator('.bf-area').all()) {
     const tops = await area.locator('.bf-button--card').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
@@ -124,7 +124,7 @@ test('each row of hotels has its BOOK buttons in line, whatever the length of th
 // slot, and the squarer one on mobile.
 test('the map is the client\'s desktop version on desktop, filling its slot', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   const map = page.locator('.bf-map img');
   await expect(map).toHaveAttribute('alt', /Map of Ibiza/);
   await map.scrollIntoViewIfNeeded();
@@ -137,7 +137,7 @@ test('the map is the client\'s desktop version on desktop, filling its slot', as
 
 test('the map is the client\'s mobile version on mobile', async ({ page }) => {
   await page.setViewportSize({ width: 767, height: 1000 });
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   const map = page.locator('.bf-map img');
   await map.scrollIntoViewIfNeeded();
   await expect.poll(() => map.evaluate((img) => img.complete && img.naturalWidth)).toBe(1630);
@@ -157,9 +157,9 @@ test('Enquiries has the new copy and brodfest.net addresses', async ({ page }) =
 
 test('the Invite has its own pages, from the V6.01 design', async ({ page }) => {
   await loginAsAdmin(page);
-  await page.goto('/accommodation/?brodfest-site=invite');
+  await page.goto('/information/?brodfest-site=invite');
   await expect(page.locator('h1')).toHaveText('INFORMATION');
-  await page.goto('/celebrate/?brodfest-site=invite');
+  await page.goto('/celebration/?brodfest-site=invite');
   await expect(page.locator('h1')).toHaveText('CELEBRATION');
   await expect(page.locator('.bf-strip img')).toHaveCount(1);
 });

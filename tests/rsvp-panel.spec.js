@@ -9,7 +9,7 @@ import { fillInvitee, comingAlone } from './helpers/rsvp.js';
 test.beforeEach(async ({ page }) => {
   await skipIntro(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
 });
 
 const panel = (page) => page.locator('[data-bf-rsvp-panel]');
@@ -28,14 +28,14 @@ async function open(page) {
 
 async function expectClosed(page) {
   await expect(panel(page)).toBeHidden();
-  expect(new URL(page.url()).pathname).toBe('/celebrate/');
+  expect(new URL(page.url()).pathname).toBe('/celebration/');
   await expect(page.locator('main h1')).toHaveText('CELEBRATION');
   await expect(pill(page)).not.toHaveClass(/is-active/);
 }
 
 test('RSVP lowers over the page you are on, which stays behind it', async ({ page }) => {
   await open(page);
-  expect(new URL(page.url()).pathname).toBe('/celebrate/');
+  expect(new URL(page.url()).pathname).toBe('/celebration/');
   await expect(page.locator('main h1')).toHaveText('CELEBRATION');
   await expect(pill(page)).toHaveClass(/is-active/);
   await expect(panel(page).locator('h1, h2').first()).toHaveText('RSVP');
@@ -66,7 +66,7 @@ test('a reply is sent from the panel, thanked there, and CLOSE goes back up to t
   await comingAlone(panel(page));
   await panel(page).getByRole('button', { name: 'SEND' }).click();
   await expect(panel(page).getByRole('status')).toContainText('Thank you for your RSVP');
-  expect(new URL(page.url()).pathname).toBe('/celebrate/');
+  expect(new URL(page.url()).pathname).toBe('/celebration/');
   await panel(page).getByRole('link', { name: 'CLOSE' }).click();
   await expectClosed(page);
 });
@@ -77,19 +77,19 @@ test('an incomplete reply is refused in the panel', async ({ page }) => {
   await page.locator('#bf-name').fill('No Email');
   await panel(page).getByRole('button', { name: 'SEND' }).click();
   await expect(panel(page).getByRole('alert')).toContainText('Please fill in every field');
-  expect(new URL(page.url()).pathname).toBe('/celebrate/');
+  expect(new URL(page.url()).pathname).toBe('/celebration/');
 });
 
 test('on the RSVP page itself, close and the pill go back to the page before', async ({ page }) => {
   await page.evaluate(() => { window.location.href = '/rsvp/'; });
   await page.waitForURL('**/rsvp/');
   await page.locator('[data-bf-close]').click();
-  await page.waitForURL('**/celebrate/');
+  await page.waitForURL('**/celebration/');
 
   await page.evaluate(() => { window.location.href = '/rsvp/'; });
   await page.waitForURL('**/rsvp/');
   await pill(page).click();
-  await page.waitForURL('**/celebrate/');
+  await page.waitForURL('**/celebration/');
 });
 
 test('on the RSVP page itself, CLOSE after sending goes back to the page before, not the form', async ({ page }) => {
@@ -100,5 +100,5 @@ test('on the RSVP page itself, CLOSE after sending goes back to the page before,
   await page.getByRole('button', { name: 'SEND' }).click();
   await expect(page.getByRole('status')).toContainText('Thank you for your RSVP');
   await page.getByRole('link', { name: 'CLOSE', exact: true }).click();
-  await page.waitForURL('**/celebrate/');
+  await page.waitForURL('**/celebration/');
 });

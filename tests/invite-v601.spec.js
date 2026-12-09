@@ -17,9 +17,9 @@ import { loginAsAdmin, skipIntro } from './helpers/wp.js';
 // 112 lower), on Figma's 1440 frames.
 const FOOTER_TOP = {
   '/': [1022.95, 3],
-  '/celebrate/': [1102.6, 6],
+  '/celebration/': [1102.6, 6],
   '/can-sakhara-story/': [1748.26, 6],
-  '/accommodation/': [5536.5, 14],
+  '/information/': [5536.5, 14],
   '/enquiries/': [604.75, 3],
 };
 
@@ -47,7 +47,7 @@ test.describe('Invite at 1440', () => {
   }
 
   test('Celebration has the photo strip, and Can Sakhara Story the villa photo, at the design\'s size', async ({ page }) => {
-    await page.goto('/celebrate/?brodfest-site=invite');
+    await page.goto('/celebration/?brodfest-site=invite');
     const strip = await page.locator('.bf-strip img').first().boundingBox();
     expect(strip.width).toBeCloseTo(1440, 0);
     expect(strip.height).toBeCloseTo(376.5, 0);
@@ -67,7 +67,7 @@ test.describe('Invite at 1440', () => {
   });
 
   test('the Ibiza Hot List sets its venues in rows of three, as the design does', async ({ page }) => {
-    await page.goto('/recommendations/?brodfest-site=invite');
+    await page.goto('/ibiza-hot-list/?brodfest-site=invite');
     const group = page.locator('.bf-venues').first();
     const cards = group.locator('.bf-card');
     await expect(cards).toHaveCount(3);
@@ -90,7 +90,7 @@ test.describe('Invite at 1440', () => {
   });
 
   test('the Information page has the discount line on every hotel', async ({ page }) => {
-    await page.goto('/accommodation/?brodfest-site=invite');
+    await page.goto('/information/?brodfest-site=invite');
     await expect(page.locator('.bf-card')).toHaveCount(8);
     await expect(page.locator('.bf-card__discount--offer')).toHaveCount(8);
     await expect(page.locator('.bf-card__discount--offer').first()).toHaveText('For up to 25% discount on bookings made before 15/02/2027, quote BRODFEST');
@@ -110,10 +110,10 @@ test.describe('Invite on a phone', () => {
     // 156.6 at 375, so 320 on the 767 layout it is scaled from.
     expect((await page.locator('.bf-home').boundingBox()).height).toBeCloseTo(320, -1);
 
-    await page.goto('/celebrate/?brodfest-site=invite');
+    await page.goto('/celebration/?brodfest-site=invite');
     expect((await page.locator('.bf-strip img').first().boundingBox()).height).toBeCloseTo(201, 0);
 
-    await page.goto('/recommendations/?brodfest-site=invite');
+    await page.goto('/ibiza-hot-list/?brodfest-site=invite');
     const track = page.locator('.bf-venues').first().locator('[data-bf-track]');
     expect(await track.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
     await expect(page.locator('.bf-venues').first().locator('[data-bf-dots]')).toBeVisible();
@@ -130,7 +130,7 @@ test.describe('Hot List and old pages, on wide screens', () => {
   for (const width of [1920, 2560]) {
     test(`venues stay three to a row at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/recommendations/?brodfest-site=invite');
+      await page.goto('/ibiza-hot-list/?brodfest-site=invite');
       const six = page.locator('.bf-venues', { hasText: 'Dining & beach clubs' });
       const cards = six.locator('.bf-card');
       await expect(cards).toHaveCount(6);
@@ -143,7 +143,7 @@ test.describe('Hot List and old pages, on wide screens', () => {
 
   test('a row of venues that swipes can be reached from the keyboard', async ({ page }) => {
     await page.setViewportSize({ width: 767, height: 900 });
-    await page.goto('/recommendations/?brodfest-site=invite');
+    await page.goto('/ibiza-hot-list/?brodfest-site=invite');
     await expect(page.locator('.bf-venues [data-bf-track]').first()).toHaveAttribute('tabindex', '0');
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(page.locator('.bf-venues [data-bf-track]').first()).not.toHaveAttribute('tabindex', '0');

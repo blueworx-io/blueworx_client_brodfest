@@ -21,7 +21,7 @@ test('the video box is the page colour while the video loads, never the pink sta
 });
 
 test('Information opens with transport, then Where to Stay as a subtitle, then the map', async ({ page }) => {
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   await expect(page.locator('h1')).toHaveText('INFORMATION');
   const subtitles = page.locator('h2.bf-area__name');
   await expect(subtitles.nth(0)).toHaveText('TRANSPORT');
@@ -36,7 +36,7 @@ test('Information opens with transport, then Where to Stay as a subtitle, then t
 });
 
 test('Bless Ibiza has lost The Site', async ({ page }) => {
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   const card = page.locator('.bf-card').first();
   await expect(card.locator('.bf-card__name')).toHaveText('BLESS IBIZA');
   await expect(card.locator('.bf-card__text')).toContainText('BLESS Ibiza redefines');
@@ -44,7 +44,7 @@ test('Bless Ibiza has lost The Site', async ({ page }) => {
 });
 
 test('each area says how far away it is, on the line under its name', async ({ page }) => {
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   // Cala Llonga is 25 minutes, not 20 (Mark, Pastel, 13 Nov 2026).
   await expect(page.locator('.bf-area__distance')).toHaveText(['(15 mins away)', '(20 mins away)', '(25 mins away)']);
   await expect(page.locator('.bf-area').filter({ hasText: 'CALA LLONGA' }).locator('.bf-area__distance')).toHaveText('(25 mins away)');
@@ -59,7 +59,7 @@ test('each area says how far away it is, on the line under its name', async ({ p
 
 // A carousel's dots and swipe come in the moment its cards no longer fit
 // the window, at whatever width that is (Luke, 6 Nov 2026).
-for (const path of ['/accommodation/', '/recommendations/']) {
+for (const path of ['/information/', '/ibiza-hot-list/']) {
   test(`on desktop the cards on ${path} swipe, with dots, exactly when they no longer fit`, async ({ page }) => {
     for (const width of [1920, 1700, 1600, 1500, 1300, 1200, 1100, 1024]) {
       await page.setViewportSize({ width, height: 900 });
@@ -138,10 +138,10 @@ test('desktop is three-quarters of the Figma size, and mobile stays at full size
     logo: Math.round(document.querySelector('.bf-header__logo').getBoundingClientRect().width * 10) / 10,
   }));
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   expect(await sizes()).toEqual({ title: '37.5px', logo: 258 });
   await page.setViewportSize({ width: 900, height: 1080 });
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   expect((await sizes()).title).toBe('37px');
 });
 
@@ -150,7 +150,7 @@ test('desktop is three-quarters of the Figma size, and mobile stays at full size
 test('the header is the same from 768 up, with one change below it', async ({ page }) => {
   const header = async (width) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/celebrate/');
+    await page.goto('/celebration/');
     return page.evaluate(() => {
       const box = (sel) => {
         const b = document.querySelector(sel).getBoundingClientRect();
@@ -230,7 +230,7 @@ test('the Save the Date block is one size from 768 up, and the mobile one below'
 test('each area banner shows its photo, the desktop cut on desktop and the mobile one on mobile', async ({ page }) => {
   for (const [width, cut] of [[1920, 'desktop'], [767, 'mobile']]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/accommodation/');
+    await page.goto('/information/');
     const banners = page.locator('.bf-area .bf-banner img');
     await expect(banners).toHaveCount(3);
     for (const [i, area] of ['bossa', 'talamanca', 'cala-llonga'].entries()) {
@@ -243,7 +243,7 @@ test('each area banner shows its photo, the desktop cut on desktop and the mobil
 });
 
 test('each hotel card shows its photo', async ({ page }) => {
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   const photos = await page.locator('.bf-card').evaluateAll((cards) => cards.map((card) => {
     const img = card.querySelector('.bf-card__image img');
     return [card.querySelector('.bf-card__name').textContent.trim(), img ? img.getAttribute('src').split('/').pop() : null];
@@ -263,7 +263,7 @@ test.describe('on a touch screen', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
   test('a tapped button goes back to its own colour', async ({ page }) => {
-    await page.goto('/accommodation/');
+    await page.goto('/information/');
     const button = page.locator('.bf-button--card').first();
     await button.evaluate((el) => el.addEventListener('click', (event) => event.preventDefault()));
     const colour = () => button.evaluate((el) => {
@@ -280,7 +280,7 @@ test.describe('on a touch screen', () => {
   });
 
   test('no rollover style applies without a pointer that can hover', async ({ page }) => {
-    for (const path of ['/', '/accommodation/', '/rsvp/']) {
+    for (const path of ['/', '/information/', '/rsvp/']) {
       await page.goto(path);
       const loose = await page.evaluate(() => {
         const found = [];

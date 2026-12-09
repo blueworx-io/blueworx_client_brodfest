@@ -18,7 +18,7 @@ test('switching to the Invite in the admin changes what visitors see', async ({ 
   try {
     await visit.goto('/');
     await expect(visit.locator('body')).toHaveClass(/brodfest-site-invite/);
-    const response = await visit.goto('/recommendations/');
+    const response = await visit.goto('/ibiza-hot-list/');
     expect(response.status()).toBe(200);
     await expect(visit.locator('body')).toHaveClass(/brodfest-page-recommendations/);
   } finally {
@@ -46,12 +46,12 @@ test('the header words are set on the settings screen', async ({ page, browser }
   await skipIntro(visit);
   try {
     await setWords('REPLY', 'The Party');
-    await visit.goto('/celebrate/');
+    await visit.goto('/celebration/');
     await expect(visit.locator('.bf-pill')).toHaveText('REPLY');
     await expect(visit.locator('.bf-menu__items a').first()).toHaveText('THE PARTY');
   } finally {
     await setWords('', '');
-    await visit.goto('/celebrate/');
+    await visit.goto('/celebration/');
     await expect(visit.locator('.bf-pill')).toHaveText('RSVP');
     await expect(visit.locator('.bf-menu__items a').first()).toHaveText('CELEBRATION');
     await visitor.close();

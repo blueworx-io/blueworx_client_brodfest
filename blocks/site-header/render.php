@@ -43,10 +43,10 @@ $brodfest_rsvp  = brodfest_attr( $attributes, 'rsvpLabel', 'RSVP' );
 <nav class="bf-menu" id="bf-menu" aria-label="<?php echo esc_attr( brodfest_attr( $attributes, 'navLabel', __( 'Main', 'blueworx-client-brodfest' ) ) ); ?>" hidden data-bf-menu>
 	<span class="bf-menu__divider" aria-hidden="true"></span>
 	<ul class="bf-menu__items">
-		<?php foreach ( brodfest_menu() as $brodfest_i => $brodfest_item ) : ?>
+		<?php foreach ( brodfest_menu_links() as $brodfest_i => $brodfest_link ) : ?>
 			<li style="--i: <?php echo (int) $brodfest_i; ?>">
-				<a href="<?php echo esc_url( brodfest_page_url( $brodfest_item ) ); ?>"<?php echo $brodfest_item === $brodfest_slug ? ' aria-current="page"' : ''; ?>>
-					<?php echo esc_html( strtoupper( brodfest_menu_label( $brodfest_item ) ) ); ?>
+				<a href="<?php echo esc_url( $brodfest_link['url'] ); ?>"<?php echo $brodfest_link['current'] ? ' aria-current="page"' : ''; ?>>
+					<?php echo esc_html( function_exists( 'mb_strtoupper' ) ? mb_strtoupper( $brodfest_link['label'], 'UTF-8' ) : strtoupper( $brodfest_link['label'] ) ); ?>
 				</a>
 			</li>
 		<?php endforeach; ?>

@@ -23,7 +23,7 @@ test('Enquiries: one ENQUIRIES title, Private Concierge as a subtitle, emails in
 });
 
 test('Nobu and Mondrian are named without "Ibiza Bay" and "Ibiza"', async ({ page }) => {
-  await page.goto('/accommodation/');
+  await page.goto('/information/');
   await expect(page.locator('.bf-card__name').nth(3)).toHaveText('NOBU HOTEL');
   await expect(page.locator('.bf-card__name').nth(7)).toHaveText('MONDRIAN');
 });
@@ -59,7 +59,7 @@ test('Add to Calendar is hidden, and the line below sits in its place', async ({
 });
 
 test('on Celebration the "A" never sits alone at the end of a line', async ({ page }) => {
-  await page.goto('/celebrate/');
+  await page.goto('/celebration/');
   // A no-break space ties it to the next word.
   expect(await page.locator('main').evaluate((el) => el.textContent.includes('Ibiza. A stunningly'))).toBe(true);
 });
@@ -148,7 +148,7 @@ test.skip('the calendar choices never cover the line below, on desktop or phone'
 test('body copy is 30% bigger on mobile, and unchanged on desktop', async ({ page }) => {
   const size = async (width) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/celebrate/');
+    await page.goto('/celebration/');
     return page.locator('.bf-text .bf-body').first().evaluate((el) => getComputedStyle(el).fontSize);
   };
   expect(await size(767)).toBe('26px');
@@ -161,7 +161,7 @@ test('body copy is 30% bigger on mobile, and unchanged on desktop', async ({ pag
 test('hotel card text and discount lines are 13px on desktop, and unchanged on mobile', async ({ page }) => {
   const sizes = async (width) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/accommodation/');
+    await page.goto('/information/');
     return page.evaluate(() => ['.bf-card__text', '.bf-card__discount'].map((sel) => getComputedStyle(document.querySelector(sel)).fontSize));
   };
   expect(await sizes(1920)).toEqual(['13px', '13px']);

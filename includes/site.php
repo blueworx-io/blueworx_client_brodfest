@@ -87,18 +87,39 @@ function brodfest_is_invite() {
 }
 
 /**
- * The menu for the current site, as owned-page slugs in order.
+ * The built-in menu for a site, as owned-page slugs in order.
+ *
+ * The Invite's header reads its WordPress menu instead (includes/menu.php):
+ * this is what that menu is first made from, and what the header falls back
+ * to when no menu is assigned.
  *
  * Transport was removed from both menus: its copy moves into Accommodation.
  *
+ * @param string $site Optional. The site; the one this request shows by default.
  * @return string[]
  */
-function brodfest_menu() {
-	if ( brodfest_is_invite() ) {
+function brodfest_menu( $site = '' ) {
+	if ( BRODFEST_SITE_INVITE === ( '' !== $site ? $site : brodfest_site() ) ) {
 		return array( 'celebrate', 'can-sakhara-story', 'accommodation', 'recommendations', 'enquiries' );
 	}
 
 	return array( 'celebrate', 'accommodation', 'enquiries' );
+}
+
+/**
+ * A page's name in the Invite's menu, as Mark's V6.01 design names it.
+ *
+ * @param string $slug Page slug.
+ * @return string
+ */
+function brodfest_invite_menu_label( $slug ) {
+	$invite = array(
+		'celebrate'       => __( 'Celebration', 'blueworx-client-brodfest' ),
+		'accommodation'   => __( 'Information', 'blueworx-client-brodfest' ),
+		'recommendations' => __( 'Ibiza Hot List', 'blueworx-client-brodfest' ),
+	);
+
+	return $invite[ $slug ] ?? ( brodfest_pages()[ $slug ]['title'] ?? '' );
 }
 
 /**
@@ -114,15 +135,8 @@ function brodfest_menu_label( $slug ) {
 		'accommodation' => __( 'Information', 'blueworx-client-brodfest' ),
 	);
 
-	// The Invite's menu, as Mark's V6.01 design names it.
-	$invite = array(
-		'celebrate'       => __( 'Celebration', 'blueworx-client-brodfest' ),
-		'accommodation'   => __( 'Information', 'blueworx-client-brodfest' ),
-		'recommendations' => __( 'Ibiza Hot List', 'blueworx-client-brodfest' ),
-	);
-
-	if ( brodfest_is_invite() && isset( $invite[ $slug ] ) ) {
-		return $invite[ $slug ];
+	if ( brodfest_is_invite() ) {
+		return brodfest_invite_menu_label( $slug );
 	}
 
 	if ( ! brodfest_is_invite() && isset( $std[ $slug ] ) ) {

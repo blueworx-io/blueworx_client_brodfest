@@ -5,6 +5,16 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.19.0] - 2026-12-07
+
+### Changed
+
+- Three pages now have the names and addresses from Mark's design: Celebration (/celebration/), Information (/information/) and Ibiza Hot List (/ibiza-hot-list/). The old addresses (/celebrate/, /accommodation/, /recommendations/ and /hotspots/) send visitors on to the new ones, so saved links still work. This applies to the Save the Date too, whose menu already used these names. A page name or address someone has changed by hand is left alone.
+
+### Added
+
+- The Invite's menu is now a normal WordPress menu, under Appearance › Menus ("Brodfest Invite menu", in the "Invite menu (Brodfest)" spot). Add, remove, rename or reorder pages there and the header follows, with no code change. It starts with Celebration, Can Sakhara Story, Information, Ibiza Hot List and Enquiries. If the menu is removed, the header falls back to those five. The Save the Date keeps its own menu until it is retired at go-live.
+
 ## [0.18.1] - 2026-12-06
 
 ### Fixed
