@@ -147,7 +147,12 @@ function brodfest_move_page_address( $slug, $page_id ) {
 	$site  = (string) get_post_meta( $held_id, BRODFEST_CONTENT_SITE_META, true );
 	$title = (string) get_post_field( 'post_title', $held_id, 'raw' );
 
-	foreach ( array( BRODFEST_SITE_INVITE => __( 'Invite', 'blueworx-client-brodfest' ), BRODFEST_SITE_STD => __( 'Save the Date', 'blueworx-client-brodfest' ) ) as $name ) {
+	$names = array(
+		__( 'Invite', 'blueworx-client-brodfest' ),
+		__( 'Save the Date', 'blueworx-client-brodfest' ),
+	);
+
+	foreach ( $names as $name ) {
 		/* translators: 1: page name, 2: the site its blocks are for (Invite or Save the Date). */
 		if ( sprintf( __( '%1$s (%2$s, not live)', 'blueworx-client-brodfest' ), $old, $name ) === $title ) {
 			return brodfest_write_post( $held_id, array( 'post_title' => brodfest_held_title( $slug, '' !== $site ? $site : BRODFEST_SITE_INVITE ) ) );
