@@ -4,9 +4,10 @@
  * group (Cards 1 to 6, with an optional introduction).
  *
  * A small centred label, an optional introduction, then the venues as cards:
- * picture, name and a few words, with no buttons. On desktop the cards wrap
- * onto rows of three; on a phone they swipe, with dots, as the hotels do. A
- * group with no venues draws only its label; with nothing at all, nothing.
+ * picture, name, a few words and an INFO button when it has a link. On
+ * desktop the cards wrap onto rows of three; on a phone they swipe, with dots,
+ * as the hotels do. A group with no venues draws only its label; with nothing
+ * at all, nothing.
  *
  * @package Brodfest
  *

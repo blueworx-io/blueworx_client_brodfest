@@ -77,8 +77,8 @@ test.describe('Invite at 1440', () => {
     expect(third.y, 'one row').toBeCloseTo(first.y, 0);
     const image = await cards.nth(0).locator('.bf-card__image').boundingBox();
     expect(image.height).toBeCloseTo(236.25, 0);
-    // A group of three is 574.25 tall in the design.
-    expect((await group.boundingBox()).height).toBeCloseTo(574.25, -1);
+    // A group of three, with its INFO buttons, is 657.5 tall in the design.
+    expect((await group.boundingBox()).height).toBeCloseTo(657.5, -1);
 
     // Six venues wrap onto two rows, with no swiping and no dots.
     const six = page.locator('.bf-venues', { hasText: 'Dining & beach clubs' });
@@ -160,5 +160,57 @@ test.describe('Hot List and old pages, on wide screens', () => {
     const { rendered } = await response.json();
     expect(rendered).toContain('BEACH CLUBS');
     expect(rendered).toContain('Blue Marlin');
+  });
+});
+
+// Mark's Figma changes of 8 Dec: the Story banner is his photo, Celebration has
+// clean photos, and every Hot List venue has its photo and an INFO link.
+test.describe('Mark\'s 8 Dec changes', () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test.beforeEach(async ({ page }) => {
+    await skipIntro(page);
+    await loginAsAdmin(page);
+  });
+
+  test('the Story banner is Mark\'s photo, as tall as the Celebration strip', async ({ page }) => {
+    await page.goto('/can-sakhara-story/?brodfest-site=invite');
+    const banner = page.locator('.bf-story-banner img');
+    await expect(banner).toHaveAttribute('src', /story-banner\.jpg/);
+    await expect(page.locator('.bf-story-banner svg')).toHaveCount(0);
+    const box = await banner.boundingBox();
+    expect(box.width).toBeCloseTo(1440, 0);
+    expect(box.height).toBeCloseTo(376.5, 0);
+    expect(await banner.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true);
+
+    await page.setViewportSize({ width: 767, height: 900 });
+    expect((await banner.boundingBox()).height).toBeCloseTo(201, 0);
+  });
+
+  test('Celebration\'s strip describes the clean photos', async ({ page }) => {
+    await page.goto('/celebration/?brodfest-site=invite');
+    const strip = page.locator('.bf-strip img').first();
+    await expect(strip).toHaveAttribute('alt', /aerialist/);
+    await expect(strip).not.toHaveAttribute('alt', /sunburst/);
+  });
+
+  test('every Hot List venue has its photo and an INFO link', async ({ page }) => {
+    await page.goto('/ibiza-hot-list/?brodfest-site=invite');
+    const cards = page.locator('.bf-venues .bf-card');
+    await expect(cards).toHaveCount(41);
+    await expect(page.locator('.bf-venues .bf-card__image img')).toHaveCount(41);
+    await expect(page.locator('.bf-venues .bf-button--info')).toHaveCount(40);
+    // Fish Shack has no link in the design.
+    await expect(cards.filter({ hasText: 'Fish Shack' }).locator('.bf-button--info')).toHaveCount(0);
+    const first = cards.first();
+    await expect(first.locator('.bf-card__name')).toHaveText('Nūn');
+    await expect(first.locator('.bf-button--info')).toHaveAttribute('href', 'https://nunibiza.com');
+    await expect(first.locator('.bf-button--info')).toHaveAttribute('target', '_blank');
+    // Every photo loads.
+    const broken = await page.locator('.bf-venues .bf-card__image img').evaluateAll(async (imgs) => {
+      await Promise.all(imgs.map((img) => { img.loading = 'eager'; return img.decode().catch(() => {}); }));
+      return imgs.filter((img) => !img.naturalWidth).map((img) => img.src);
+    });
+    expect(broken).toEqual([]);
   });
 });

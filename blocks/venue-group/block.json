@@ -5,7 +5,7 @@
 	"title": "Venue group",
 	"category": "brodfest",
 	"icon": "store",
-	"description": "A group of places to go (restaurants, beach clubs, night clubs): a small label, an optional introduction and up to six cards, each with a picture, a name and a few words. Cards sit in rows on desktop and swipe on a phone.",
+	"description": "A group of places to go (restaurants, beach clubs, night clubs): a small label, an optional introduction and up to six cards, each with a picture, a name, a few words and an optional INFO link. Cards sit in rows on desktop and swipe on a phone.",
 	"keywords": [
 		"venue",
 		"hot list",

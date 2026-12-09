@@ -1,8 +1,8 @@
 <?php
 /**
- * The story banner, drawn on the server: the plugin's own artwork across the
- * top of the Can Sakhara Story page. Drawn inline so its parts take the
- * theme's colours.
+ * The story banner, drawn on the server: Mark's photo across the top of the
+ * Can Sakhara Story page (Figma, 8 Dec 2026: a pyramid, a ship under sail and
+ * the rock at sunset). The photo is the plugin's own.
  *
  * @package Brodfest
  *
@@ -12,8 +12,8 @@
 defined( 'ABSPATH' ) || exit;
 
 // Decorative unless someone gives it alt text and turns decorative off.
-$brodfest_label = ! isset( $attributes['decorative'] ) || $attributes['decorative'] ? '' : brodfest_attr( $attributes, 'alt' );
+$brodfest_decorative = ! isset( $attributes['decorative'] ) || $attributes['decorative'];
 ?>
 <div class="bf-story-banner">
-	<?php brodfest_inline_svg( 'story-banner', $brodfest_label ); ?>
+	<img src="<?php echo esc_url( BRODFEST_URL . 'assets/img/story-banner.jpg' ); ?>" alt="<?php echo brodfest_alt( $attributes['alt'] ?? '', $brodfest_decorative ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by brodfest_alt(). ?>" />
 </div>

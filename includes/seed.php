@@ -153,8 +153,8 @@ function brodfest_seed_std_areas( $offer_on_all = false ) {
  * The Ibiza Hot List, word for word from Mark's V6.01 design (4 Dec 2026), in
  * page order. Each item is a text section ('text', heading level, title,
  * paragraphs), a text block ('block', paragraphs) or a venue group ('venues',
- * label, introduction, venues as name and words). The venue photos are still
- * to come from Mark: each venue's picture is an empty, editable field.
+ * label, introduction, venues as name and words). Each venue's photo and INFO
+ * link are in brodfest_seed_venue_media().
  *
  * @return array[]
  */
@@ -315,12 +315,65 @@ function brodfest_seed_hot_list_items() {
 }
 
 /**
+ * Each Hot List venue's photo and INFO link, from Mark's Figma (8 Dec 2026).
+ * The photo is a file in assets/img/venues/; Fish Shack has no link.
+ *
+ * @return array[] Venue name => array( photo file name, link ).
+ */
+function brodfest_seed_venue_media() {
+	return array(
+		'Nūn'              => array( 'nun', 'https://nunibiza.com' ),
+		'Shanti'           => array( 'shanti', 'https://shantiibiza.com' ),
+		'Amante'           => array( 'amante', 'https://www.amanteibiza.com' ),
+		'MOOS'             => array( 'moos', 'https://moosibiza.com' ),
+		'Café Nuit'        => array( 'cafe-nuit', 'https://www.instagram.com/cannutsibiza/' ),
+		'Lavanda'          => array( 'lavanda', 'https://www.lavandaibiza.com' ),
+		'Sa Punta'         => array( 'sa-punta', 'https://www.sapuntaibiza.com/en' ),
+		'Patchwork'        => array( 'patchwork', 'https://www.sapuntaibiza.com/en' ),
+		'Fish Shack'       => array( 'fish-shack', '' ),
+		'Hostal Talamanca' => array( 'hostal-talamanca', 'https://hostaltalamanca.com' ),
+		'Il Giardinetto'   => array( 'il-giardinetto', 'https://www.instagram.com/ilgiardinettoibiza/' ),
+		'StreetXO Ibiza'   => array( 'streetxo-ibiza', 'https://streetxo.com/ibiza/en' ),
+		'Minami'           => array( 'minami', 'https://www.theushuaiaexperience.com/en/hotels/gastronomy/minami' ),
+		'Beachouse'        => array( 'beachouse', 'https://www.beachouseibiza.com' ),
+		'Coco Beach'       => array( 'coco-beach', 'https://www.cocobeachibiza.com/en' ),
+		'Nassau'           => array( 'nassau', 'https://www.nassaubeachclub.com' ),
+		'Tanit Beach'      => array( 'tanit-beach', 'https://www.tanitbeachibiza.com' ),
+		'Playa Soleil'     => array( 'playa-soleil', 'https://www.instagram.com/playasoleilibiza/' ),
+		'Passion Café'     => array( 'passion-cafe', 'https://passioncafe.com' ),
+		'Aiyanna'          => array( 'aiyanna', 'https://www.aiyannaibiza.com' ),
+		'Cala Bassa Club'  => array( 'cala-bassa-club', 'https://cbbcgroup.com/cbbc-cala-bassa-beach-club/en/' ),
+		'Blue Marlin'      => array( 'blue-marlin', 'https://www.bluemarlinibiza.com' ),
+		'Tropicana'        => array( 'tropicana', 'https://www.tropicanaibiza.com/en/' ),
+		'Room Service'     => array( 'room-service', 'https://www.roomserviceibiza.com' ),
+		'UP'               => array( 'up', 'https://www.hyatt.com/the-standard/en-US/ibzsi-the-standard-ibiza/dining' ),
+		'Jara'             => array( 'jara', 'https://www.hyatt.com/the-standard/en-US/ibzsi-the-standard-ibiza/dining' ),
+		'Montesol'         => array( 'montesol', 'https://www.montesolexperimental.com' ),
+		'El Náutico'       => array( 'el-nautico', 'https://www.elnauticoibiza.com' ),
+		'La Oliva'         => array( 'la-oliva', 'https://www.laolivaibiza.com/en/' ),
+		'La Dispensa'      => array( 'la-dispensa', 'https://ladispensaibiza.com/en/' ),
+		'Plaza del Sol'    => array( 'plaza-del-sol', 'https://plazadelsolibiza.com/en/' ),
+		'Ca’n Raio'        => array( 'ca-n-raio', 'https://www.instagram.com/canraio/' ),
+		'S’Escalinata'     => array( 's-escalinata', 'https://sescalinata.com' ),
+		'Pacha'            => array( 'pacha', 'https://pacha.com' ),
+		'Chinois'          => array( 'chinois', 'https://chinois.com' ),
+		'Amnesia'          => array( 'amnesia', 'https://www.amnesia.es' ),
+		'[UNVRS]'          => array( 'unvrs', 'https://www.unvrs.com' ),
+		'Hï Ibiza'         => array( 'hi-ibiza', 'https://www.hiibiza.com' ),
+		'Ushuaïa'          => array( 'ushuaia', 'https://www.theushuaiaexperience.com/club/en' ),
+		'528 Ibiza'        => array( '528-ibiza', 'https://www.528ibiza.com' ),
+		'Pikes'            => array( 'pikes', 'https://www.pikesibiza.com' ),
+	);
+}
+
+/**
  * The Ibiza Hot List's blocks.
  *
  * @return array[]
  */
 function brodfest_seed_hot_list() {
 	$blocks = array();
+	$media  = brodfest_seed_venue_media();
 
 	foreach ( brodfest_seed_hot_list_items() as $item ) {
 		if ( 'text' === $item[0] ) {
@@ -341,14 +394,17 @@ function brodfest_seed_hot_list() {
 					'name'   => $item[1],
 					'intro'  => $item[2],
 					'venues' => array_map(
-						static function ( $venue ) {
+						static function ( $venue ) use ( $media ) {
+							$photo = $media[ $venue[0] ][0] ?? '';
+
 							return array(
 								'name'            => $venue[0],
 								'text'            => $venue[1],
-								'image'           => '',
+								'image'           => '' === $photo ? '' : BRODFEST_PLUGIN_IMAGE . 'assets/img/venues/' . $photo . '.jpg',
 								'imageId'         => 0,
 								'imageAlt'        => '',
 								'imageDecorative' => true,
+								'infoUrl'         => $media[ $venue[0] ][1] ?? '',
 							);
 						},
 						$item[3]
@@ -443,7 +499,7 @@ function brodfest_seed_blocks( $slug, $site ) {
 						'photo-strip',
 						array(
 							'image'    => BRODFEST_PLUGIN_IMAGE . 'assets/img/celebration-strip.jpg',
-							'imageAlt' => 'A strip of five photographs: a model in gold among golden palm fronds, a golden sunburst, an aerialist in white silk, a figure in an embroidered cloak framed by a mirrored ring at sunset, and dancers silhouetted against a moon',
+							'imageAlt' => 'A strip of five photographs: a woman in a golden crown and gold armour, an aerialist in white silk above golden smoke, a woman in a golden veil and jewellery, the aerialist again, and a woman in a gold beaded gown',
 						)
 					),
 					// Desktop breaks the second paragraph after its first sentence, as Mark's design does.

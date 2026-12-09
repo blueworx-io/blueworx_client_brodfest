@@ -1,5 +1,5 @@
 /**
- * The story banner in the block editor. The artwork is the plugin's own; only
+ * The story banner in the block editor. The photo is the plugin's own; only
  * whether it is decorative, and its alt text if not, are edited here.
  */
 ( function () {
@@ -14,7 +14,7 @@
 
 		return E.section(
 			E.__( 'Story banner' ),
-			E.__( 'The banner artwork across the top of the page.' ),
+			E.__( 'The banner photo across the top of the page.' ),
 			el(
 				E.Fragment,
 				null,

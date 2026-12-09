@@ -132,12 +132,6 @@ test('the artwork follows the theme', async ({ page }) => {
   const close = await page.locator('.bf-header__icon--close svg path').first().evaluate((el) => getComputedStyle(el).stroke);
   expect(close).toBe('rgb(0, 255, 0)');
 
-  await loginAsAdmin(page);
-  await page.goto('/can-sakhara-story/?brodfest-site=invite');
-  await page.addStyleTag({ content: TEST_THEME });
-  expect(await fill(page, '.bf-story-banner svg path')).toEqual([0, 255, 0]);
-  const field = await fill(page, '.bf-story-banner svg rect');
-  expect(near(field, [33, 12, 7], 6), `banner field ${field}`).toBe(false);
 });
 
 test('the open menu is mostly the page colour, so the video only tints it', async ({ page }) => {

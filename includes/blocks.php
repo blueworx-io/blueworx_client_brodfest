@@ -323,7 +323,7 @@ function brodfest_print_cards( $cards, $args = array() ) {
 						</a>
 					<?php endif; ?>
 					<?php if ( '' !== trim( (string) ( $card['infoUrl'] ?? '' ) ) ) : ?>
-						<a class="bf-button bf-button--card bf-button--info" href="<?php echo esc_url( (string) $card['infoUrl'] ); ?>">
+						<a class="bf-button bf-button--card bf-button--info" href="<?php echo esc_url( (string) $card['infoUrl'] ); ?>" target="_blank" rel="noopener">
 							<?php echo esc_html( $info ); ?>
 							<span class="sr-only"><?php echo esc_html( $name ); ?></span>
 						</a>
