@@ -39,9 +39,10 @@
   object-fit: cover;
 }
 
-/* Mark's V6.01 villa photo is 1760 by 920. */
+/* Mark's V6.01 villa photo is 1760 by 920; below desktop it is as wide as
+   the text above it (575 on the 767 layout). */
 .bf-feature {
-  margin: calc(158 * var(--u)) var(--bf-gutter) 0;
+  margin: calc(158 * var(--u)) var(--bf-text-gutter) 0;
   aspect-ratio: 1760 / 920;
 }
 

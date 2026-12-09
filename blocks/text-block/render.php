@@ -21,7 +21,7 @@ if ( array() === $brodfest_paragraphs ) {
 	return;
 }
 ?>
-<div class="bf-text-block">
+<div class="bf-text-block<?php echo empty( $attributes['tight'] ) ? '' : ' bf-text-block--tight'; ?>">
 	<?php foreach ( $brodfest_paragraphs as $brodfest_p ) : ?>
 		<p class="bf-body"><?php echo brodfest_copy( $brodfest_p ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by brodfest_text(); the links are built from addresses already in it. ?></p>
 	<?php endforeach; ?>

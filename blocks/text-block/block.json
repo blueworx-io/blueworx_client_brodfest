@@ -19,6 +19,10 @@
 			"items": {
 				"type": "string"
 			}
+		},
+		"tight": {
+			"type": "boolean",
+			"default": false
 		}
 	},
 	"supports": {

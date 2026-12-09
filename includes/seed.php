@@ -152,7 +152,8 @@ function brodfest_seed_std_areas( $offer_on_all = false ) {
 /**
  * The Ibiza Hot List, word for word from Mark's V6.01 design (4 Dec 2026), in
  * page order. Each item is a text section ('text', heading level, title,
- * paragraphs), a text block ('block', paragraphs) or a venue group ('venues',
+ * paragraphs, and any more attributes), a text block ('block', paragraphs, and
+ * true for no gap between them) or a venue group ('venues',
  * label, introduction, venues as name and words). Each venue's photo and INFO
  * link are in brodfest_seed_venue_media().
  *
@@ -271,7 +272,7 @@ function brodfest_seed_hot_list_items() {
 				array( 'S’Escalinata', 'Just off the square, this wonderfully laid-back bar has colourful cushions and beanbags scattered along the historic stone steps. Great for cocktails, casual bites and a little bohemian Ibiza magic.' ),
 			),
 		),
-		array( 'block', array( 'Beyond our recommendations, Dalt Vila is simply wonderful for exploring. Lose yourself amongst the winding cobbled streets, discover hidden squares and little boutiques, and take your pick from the many restaurants, bars and ice cream parlours along the way.', 'The Brodfest tip: Leave the heels at home for this one – those beautiful cobbled streets can be quite a challenge!' ) ),
+		array( 'block', array( 'Beyond our recommendations, Dalt Vila is simply wonderful for exploring. Lose yourself amongst the winding cobbled streets, discover hidden squares and little boutiques, and take your pick from the many restaurants, bars and ice cream parlours along the way.', 'The Brodfest tip: Leave the heels at home for this one – those beautiful cobbled streets can be quite a challenge!' ), true ),
 		array( 'text', 2, 'IBIZA NIGHT CLUBS', array( 'Ibiza is synonymous with dance music and is home to some of the most iconic clubs in the world. From legendary dancefloors and intimate venues to spectacular open-air parties and vast, technologically advanced superclubs, there’s something for every kind of clubber.' ) ),
 		array(
 			'venues',
@@ -309,7 +310,7 @@ function brodfest_seed_hot_list_items() {
 				array( 'Pikes', 'Part of the same family as 528, the legendary Pikes is arguably one of the most characterful party destinations on the island. Steeped in rock ’n’ roll history, this wonderfully eccentric boutique hotel is home to the intimate Freddies nightclub. A little slice of authentic, anything-goes Ibiza.' ),
 			),
 		),
-		array( 'text', 2, 'WHAT’S ON?', array( 'Each club has its own weekly programme of parties, promoters, DJ residencies and special guests, so the music and atmosphere can vary enormously from one night to the next.', 'For the full rundown of who’s playing where during your stay, we recommend checking out the Ibiza Spotlight Party Calendar: https://www.ibiza-spotlight.com/night/events', 'The Brodfest tip: Choose your night based on the music you love, not just the club itself. We recommend booking tickets in advance for the more popular parties.' ) ),
+		array( 'text', 2, 'WHAT’S ON?', array( 'Each club has its own weekly programme of parties, promoters, DJ residencies and special guests, so the music and atmosphere can vary enormously from one night to the next.', 'For the full rundown of who’s playing where during your stay, we recommend checking out the Ibiza Spotlight Party Calendar: https://www.ibiza-spotlight.com/night/events', 'The Brodfest tip: Choose your night based on the music you love, not just the club itself. We recommend booking tickets in advance for the more popular parties.' ), array( 'bodyStyle' => 'tight' ) ),
 		array( 'text', 2, 'MAKE IBIZA YOUR OWN', array( 'If you’d like a little help creating your perfect Ibiza itinerary around Brodfest, our concierge is on hand to assist. From restaurant reservations and beach club bookings to VIP tables, transport and any other services you might need during your stay, we can help you make the most of your time on the island.', 'Simply get in touch with the Brodfest team at concierge@brodfest.net' ) ),
 	);
 }
@@ -380,13 +381,16 @@ function brodfest_seed_hot_list() {
 			$blocks[] = brodfest_seed_text(
 				$item[2],
 				$item[3],
-				1 === $item[1] ? array() : array(
-					'headingLevel' => $item[1],
-					'titleStyle'   => 'subtitle',
+				array_merge(
+					1 === $item[1] ? array() : array(
+						'headingLevel' => $item[1],
+						'titleStyle'   => 'subtitle',
+					),
+					$item[4] ?? array()
 				)
 			);
 		} elseif ( 'block' === $item[0] ) {
-			$blocks[] = brodfest_seed_block( 'text-block', array( 'paragraphs' => $item[1] ) );
+			$blocks[] = brodfest_seed_block( 'text-block', array_merge( array( 'paragraphs' => $item[1] ), empty( $item[2] ) ? array() : array( 'tight' => true ) ) );
 		} else {
 			$blocks[] = brodfest_seed_block(
 				'venue-group',

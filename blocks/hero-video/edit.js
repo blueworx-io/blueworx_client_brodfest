@@ -41,7 +41,7 @@
 					},
 					onChange: function ( items ) { set( { videos: items } ); },
 				} ),
-				E.text( E.__( 'Words shown while there is no video' ), a.placeholder, function ( v ) { set( { placeholder: v } ); }, { placeholder: 'Video to come' } ),
+				E.text( E.__( 'Words shown while there is no video' ), a.placeholder, function ( v ) { set( { placeholder: v } ); }, { placeholder: E.__( 'Leave empty for a plain box' ) } ),
 				E.text( E.__( 'Play button (for screen readers)' ), a.playLabel, function ( v ) { set( { playLabel: v } ); }, { placeholder: 'Play the video' } ),
 				E.text( E.__( 'Sound button (for screen readers)' ), a.soundLabel, function ( v ) { set( { soundLabel: v } ); }, { placeholder: 'Sound' } )
 			)

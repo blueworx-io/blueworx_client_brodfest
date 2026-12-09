@@ -149,16 +149,18 @@ body.admin-bar .bf-menu {
   opacity: 1;
 }
 
-/* The list is as wide as its longest item, as Figma's Items frame. */
+/* The list is as wide as its longest item, as Figma's Items frame. Below
+   desktop: 80 under the header and 61 in, items 30 on a 68 pitch (Figma's
+   tablet menu, V5.01). */
 .bf-menu__items {
   list-style: none;
   width: max-content;
-  margin: calc(99 * var(--u)) 0 0 var(--bf-gutter);
+  margin: calc(80 * var(--u)) 0 0 calc(61 * var(--u) + var(--bf-shift));
   padding: 0;
 }
 
 .bf-menu__items li + li {
-  margin-top: calc(41 * var(--u));
+  margin-top: calc(32 * var(--u));
 }
 
 .bf-menu__items li {
@@ -176,8 +178,8 @@ body.admin-bar .bf-menu {
 .bf-menu__items a {
   display: block;
   width: max-content;
-  font-size: var(--text-27, calc(27 * var(--u)));
-  line-height: calc(28 * var(--u));
+  font-size: var(--text-30, calc(30 * var(--u)));
+  line-height: calc(36 * var(--u));
   letter-spacing: var(--track-body);
   text-decoration: none;
   font-weight: 300;

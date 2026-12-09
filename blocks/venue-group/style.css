@@ -5,13 +5,17 @@
  * Brodfest's own (--text-*), each with today's value behind it as a fallback.
  * The sizes and the --bf-* colour names are in assets/css/src/app.css.
  * The cards are the hotels' cards (blocks/_shared/cards.css).
+ *
+ * The gaps are Figma's Venue group (V6.01, 9 Dec 2026): 64 above the label, 47
+ * between the label, the introduction and the cards, 20 below; at 1440 the
+ * same in pixels, so three-quarters of them in --u.
  */
 
 /* ---- Venue group ---------------------------------------------------------- */
 
 .bf-venues {
-  padding-top: calc(80 * var(--u));
-  padding-bottom: calc(31 * var(--u));
+  padding-top: calc(64 * var(--u));
+  padding-bottom: calc(20 * var(--u));
 }
 
 /* The small centred label above each set of cards. */
@@ -20,60 +24,100 @@
   text-align: center;
   color: var(--bf-gold);
   font-family: var(--font-heading, "futura-pt", "Jost", "Futura", sans-serif);
-  font-size: var(--text-23, calc(23 * var(--u)));
+  font-size: var(--text-22, calc(22 * var(--u)));
   letter-spacing: 0.1em;
-  line-height: 1.4;
+  line-height: 1;
 }
 
 .bf-venues__intro {
-  margin-top: calc(40 * var(--u));
+  margin-top: calc(47 * var(--u));
   padding-inline: var(--bf-text-gutter);
 }
 
 .bf-venues .bf-cards {
-  margin-top: calc(40 * var(--u));
+  margin-top: calc(47 * var(--u));
 }
 
 /* A text section after a group of venues, or after a text block, starts further
    down than one after another text section does (Mark's V6.01 spacing). */
 .bf-venues + .bf-text {
-  padding-top: calc(114 * var(--u));
+  padding-top: calc(94 * var(--u));
 }
 
 .bf-text-block + .bf-text {
-  padding-top: calc(140 * var(--u));
+  padding-top: calc(114 * var(--u));
 }
 
 /* ---- Text block ----------------------------------------------------------- */
 
 .bf-text-block {
-  padding: calc(53 * var(--u)) var(--bf-text-gutter) 0;
+  padding: calc(39 * var(--u)) var(--bf-text-gutter) 0;
 }
 
 .bf-text-block .bf-body + .bf-body {
   margin-top: calc(53 * var(--u));
 }
 
+/* ---- The Hot List's own text sections --------------------------------------- */
+
+/* The only page with venue groups. Its title has more room under it, and a
+   sub-title section straight after another sits further down. */
+main:has(.bf-venues) .bf-text .bf-title + .bf-body {
+  margin-top: calc(55.6 * var(--u));
+}
+
+main:has(.bf-venues) .bf-text:has(> .bf-area__name) + .bf-text {
+  padding-top: calc(114 * var(--u));
+}
+
+/* Below desktop its area headings are 28, on a wider column than other pages. */
+@media (max-width: 1023.98px) {
+  main:has(.bf-venues) .bf-text:has(> .bf-area__name) {
+    padding-inline: calc(64 * var(--u) + var(--bf-shift));
+  }
+
+  main:has(.bf-venues) .bf-text .bf-area__name {
+    font-size: calc(28 * var(--u));
+    line-height: calc(28 * var(--u));
+  }
+}
+
 @media (min-width: 1024px) {
+  .bf-venues {
+    padding-top: calc(85.33 * var(--u));
+    padding-bottom: calc(26.67 * var(--u));
+  }
+
   .bf-venues__label {
-    font-size: var(--text-30, calc(30 * var(--u)));
+    font-size: var(--text-29, calc(29 * var(--u)));
   }
 
   .bf-venues + .bf-text {
-    padding-top: calc(125 * var(--u));
+    padding-top: calc(123.33 * var(--u));
   }
 
   .bf-text-block + .bf-text {
     padding-top: calc(151 * var(--u));
   }
 
+  .bf-venues__intro,
   .bf-venues .bf-cards {
-    margin-top: calc(57 * var(--u));
+    margin-top: calc(62.67 * var(--u));
   }
 
   /* Mark's INFO buttons sit 33.75 under the words at 1440 (8 Dec 2026). */
   .bf-venues .bf-card .bf-button--card {
     margin-top: calc(45 * var(--u));
+  }
+
+  /* A long name stays on one line, as in the design, running past its card
+     on both sides rather than widening it. */
+  .bf-venues .bf-card {
+    min-width: 0;
+  }
+
+  .bf-venues .bf-card__name {
+    white-space: nowrap;
   }
 
   .bf-venues__intro,
@@ -84,7 +128,16 @@
   }
 
   .bf-text-block {
+    padding-top: calc(52 * var(--u));
     padding-inline: var(--bf-text-gutter);
+  }
+
+  main:has(.bf-venues) .bf-text .bf-title + .bf-body {
+    margin-top: calc(75.4 * var(--u));
+  }
+
+  main:has(.bf-venues) .bf-text:has(> .bf-area__name) + .bf-text {
+    padding-top: calc(150 * var(--u));
   }
 
   /* Desktop: the venues wrap onto rows of three, centred, never a swipe. */
@@ -95,4 +148,10 @@
     justify-content: center;
     row-gap: calc(76 * var(--u));
   }
+}
+
+/* A text block with no gap between its paragraphs (Mark, V6.01: the tip
+   after Plaça del Sol). */
+.bf-text-block--tight .bf-body + .bf-body {
+  margin-top: 0;
 }

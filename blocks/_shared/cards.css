@@ -248,8 +248,9 @@
   row-gap: calc(80 * var(--u));
 }
 
-/* A card with both a Book and an Info link stacks them. */
-.bf-card .bf-button--info {
+/* A card with both a Book and an Info link stacks them; an Info link on its
+   own sits where the Book button would. */
+.bf-card .bf-button--card + .bf-button--info {
   margin-top: calc(20 * var(--u));
 }
 

@@ -214,3 +214,69 @@ test.describe('Mark\'s 8 Dec changes', () => {
     expect(broken).toEqual([]);
   });
 });
+
+// The review against Figma on 9 Dec: spacing and sizes the site had drifted from.
+test.describe('Figma review, 9 Dec', () => {
+  test.beforeEach(async ({ page }) => {
+    await skipIntro(page);
+    await loginAsAdmin(page);
+  });
+
+  test('Hot List venue groups keep Figma\'s gaps, and long names stay on one line', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/ibiza-hot-list/?brodfest-site=invite');
+    const group = page.locator('.bf-venues').first();
+    const gaps = await group.evaluate((g) => {
+      const top = g.getBoundingClientRect().top;
+      const label = g.querySelector('.bf-venues__label').getBoundingClientRect();
+      const cards = g.querySelector('.bf-cards').getBoundingClientRect();
+      return { above: label.top - top, label: label.height, between: cards.top - label.bottom, below: parseFloat(getComputedStyle(g).paddingBottom) };
+    });
+    expect(gaps.above).toBeCloseTo(64, 0);
+    expect(gaps.label).toBeCloseTo(21.75, 0);
+    expect(gaps.between).toBeCloseTo(47, 0);
+    expect(gaps.below).toBeCloseTo(20, 0);
+    const name = page.locator('.bf-card__name', { hasText: 'Hostal Talamanca' });
+    expect((await name.boundingBox()).height).toBeLessThan(30);
+  });
+
+  test('"What\'s on?" and the Plaça del Sol tip have no gap between paragraphs', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/ibiza-hot-list/?brodfest-site=invite');
+    const whatsOn = page.locator('.bf-text', { hasText: 'WHAT’S ON?' }).locator('.bf-body');
+    await expect(whatsOn).toHaveCount(3);
+    expect(await whatsOn.nth(1).evaluate((p) => getComputedStyle(p).marginTop)).toBe('0px');
+    const tip = page.locator('.bf-text-block', { hasText: 'Leave the heels' }).locator('.bf-body');
+    expect(await tip.nth(1).evaluate((p) => getComputedStyle(p).marginTop)).toBe('0px');
+  });
+
+  test('on a phone, Hot List area headings are 28 and the villa photo is as wide as the text', async ({ page }) => {
+    await page.setViewportSize({ width: 767, height: 900 });
+    await page.goto('/ibiza-hot-list/?brodfest-site=invite');
+    expect(await page.locator('main h2.bf-area__name').first().evaluate((h) => getComputedStyle(h).fontSize)).toBe('28px');
+    await page.goto('/can-sakhara-story/?brodfest-site=invite');
+    expect((await page.locator('.bf-feature').boundingBox()).width).toBeCloseTo(575, 0);
+  });
+
+  test('the menu on a tablet sits where Figma puts it', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto('/celebration/?brodfest-site=invite');
+    await page.click('.bf-header__toggle');
+    await expect(page.locator('body')).toHaveClass(/is-menu-open/);
+    await page.waitForTimeout(1200); // the items slide in
+    const items = await page.evaluate(() => {
+      const header = document.querySelector('.bf-header').getBoundingClientRect().bottom;
+      return [...document.querySelectorAll('.bf-menu__items a')].map((a) => ({ left: a.getBoundingClientRect().left, top: a.getBoundingClientRect().top - header, size: getComputedStyle(a).fontSize }));
+    });
+    // 61 in on the 767 layout, which a 768 window centres half a pixel over.
+    expect(Math.abs(items[0].left - 61)).toBeLessThanOrEqual(1);
+    expect(items[0].top).toBeCloseTo(80, 0);
+    expect(items[0].size).toBe('30px');
+    expect(items[1].top - items[0].top).toBeCloseTo(68, 0);
+  });
+
+  test('the Invite\'s home video box is plain until the video is in', async ({ page }) => {
+    await page.goto('/?brodfest-site=invite');
+    await expect(page.locator('.bf-hero__placeholder')).toHaveText('');
+  });
+});

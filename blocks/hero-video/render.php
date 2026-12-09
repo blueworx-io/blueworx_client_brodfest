@@ -37,6 +37,7 @@ $brodfest_sound  = brodfest_attr( $attributes, 'soundLabel', __( 'Sound', 'bluew
 			<svg class="bf-hero__sound-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg>
 		</button>
 	<?php else : ?>
-		<p class="bf-hero__placeholder"><?php echo esc_html( brodfest_attr( $attributes, 'placeholder', __( 'Video to come', 'blueworx-client-brodfest' ) ) ); ?></p>
+		<?php // Until the video is in, a plain box in Figma's colour; words only if an editor adds some. ?>
+		<p class="bf-hero__placeholder"><?php echo esc_html( brodfest_attr( $attributes, 'placeholder' ) ); ?></p>
 	<?php endif; ?>
 </section>

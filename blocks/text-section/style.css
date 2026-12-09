@@ -112,3 +112,9 @@
     margin-top: calc(46.67 * var(--u));
   }
 }
+
+/* Paragraphs set as one run of lines, with no gap between them (Mark, V6.01:
+   the Hot List's "What's on?"). */
+.bf-text--tight .bf-body + .bf-body {
+  margin-top: 0;
+}

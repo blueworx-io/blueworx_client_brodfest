@@ -44,6 +44,7 @@
 					[
 						{ label: E.__( 'Standard' ), value: 'default' },
 						{ label: E.__( 'Story (tighter lines, for the Can Sakhara Story)' ), value: 'story' },
+						{ label: E.__( 'No gap between paragraphs' ), value: 'tight' },
 					],
 					function ( v ) { set( { bodyStyle: v } ); }
 				),
