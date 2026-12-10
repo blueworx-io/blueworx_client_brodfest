@@ -179,7 +179,7 @@ function brodfest_seed_hot_list_items() {
 			'',
 			array(
 				array( 'MOOS', 'A great little spot for fresh salads, sourdough sandwiches, açaí bowls and smoothies, just a stone’s throw from the beach. Perfect for a healthy lunch or a takeaway to enjoy on the sand.' ),
-				array( 'Café Nuit', 'Hippy vibes and quality home-made food makes this relaxed spot ideal for a coffee or a casual bite. Ask for “para llevar” (pronounced para ye-var) if you want it ‘to go’.' ),
+				array( 'Can Nuts', 'Hippy vibes and quality home-made food makes this relaxed spot ideal for a coffee or a casual bite. Ask for “para llevar” (pronounced para ye-var) if you want it ‘to go’.' ),
 			),
 		),
 		array( 'text', 2, 'TALAMANCA', array( 'Of course, Nobu at the Nobu Hotel Ibiza Bay never disappoints, but beyond the doors of our recommended hotels, Talamanca has some fantastic restaurants to discover.' ) ),
@@ -327,7 +327,7 @@ function brodfest_seed_venue_media() {
 		'Shanti'           => array( 'shanti', 'https://shantiibiza.com' ),
 		'Amante'           => array( 'amante', 'https://www.amanteibiza.com' ),
 		'MOOS'             => array( 'moos', 'https://moosibiza.com' ),
-		'Café Nuit'        => array( 'cafe-nuit', 'https://www.instagram.com/cannutsibiza/' ),
+		'Can Nuts'         => array( 'cafe-nuit', 'https://www.instagram.com/cannutsibiza/' ),
 		'Lavanda'          => array( 'lavanda', 'https://www.lavandaibiza.com' ),
 		'Sa Punta'         => array( 'sa-punta', 'https://www.sapuntaibiza.com/en' ),
 		'Patchwork'        => array( 'patchwork', 'https://www.sapuntaibiza.com/en' ),

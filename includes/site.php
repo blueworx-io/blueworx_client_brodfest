@@ -47,14 +47,20 @@ function brodfest_live_site() {
 }
 
 /**
- * The site an editor asked to preview with ?brodfest-site=, or ''.
+ * The site this request previews, or ''.
  *
- * Only people who can edit pages get a preview; everyone else sees the live
- * site whatever the URL says.
+ * Someone with the private link (includes/private-link.php) sees the Invite.
+ * Otherwise only people who can edit pages get a preview, of the site they ask
+ * for with ?brodfest-site=; everyone else sees the live site whatever the URL
+ * says.
  *
  * @return string
  */
 function brodfest_preview_site() {
+	if ( brodfest_has_private_link() ) {
+		return BRODFEST_SITE_INVITE;
+	}
+
 	// Read-only display switch, no state is changed, so no nonce.
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$asked = isset( $_GET[ BRODFEST_PREVIEW_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ BRODFEST_PREVIEW_ARG ] ) ) : '';
@@ -64,6 +70,22 @@ function brodfest_preview_site() {
 	}
 
 	return in_array( $asked, array( BRODFEST_SITE_STD, BRODFEST_SITE_INVITE ), true ) ? $asked : '';
+}
+
+/**
+ * A link on this site, keeping whoever follows it in the preview they are in.
+ *
+ * @param string $url The link.
+ * @return string
+ */
+function brodfest_keep_preview( $url ) {
+	if ( brodfest_has_private_link() ) {
+		return add_query_arg( BRODFEST_PRIVATE_ARG, brodfest_private_key(), $url );
+	}
+
+	$preview = brodfest_preview_site();
+
+	return '' !== $preview ? add_query_arg( BRODFEST_PREVIEW_ARG, $preview, $url ) : $url;
 }
 
 /**
