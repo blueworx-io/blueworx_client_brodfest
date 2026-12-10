@@ -299,6 +299,55 @@ test.describe('Figma review, 9 Dec', () => {
     expect(items[1].top - items[0].top).toBeCloseTo(68, 0);
   });
 
+  for (const width of [767, 768]) {
+    test(`below desktop the Hot List's words, headings and dots sit where Figma puts them (${width})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 1024 });
+      await page.goto('/ibiza-hot-list/?brodfest-site=invite');
+      await page.evaluate(() => document.fonts.ready);
+      const at = await page.evaluate(() => {
+        const heading = [...document.querySelectorAll('main h2.bf-area__name')].find((h) => /DALT VILA/.test(h.textContent));
+        return {
+          words: [...document.querySelectorAll('.bf-text:has(> .bf-area__name) > .bf-body')].map((p) => Math.round(p.getBoundingClientRect().width)),
+          heading: heading.getBoundingClientRect().height,
+          gaps: [...document.querySelectorAll('.bf-venues')].map((group) => {
+            const cards = group.querySelector('.bf-cards__track').getBoundingClientRect();
+            return Math.round(group.querySelector('.bf-cards__dots').getBoundingClientRect().top - cards.bottom);
+          }),
+        };
+      });
+      expect(new Set(at.words)).toEqual(new Set([575]));
+      expect(at.heading, 'IBIZA TOWN & DALT VILA stays on one line').toBe(28);
+      // 47 between the cards and the dots' own box, then 40 inside it.
+      expect(new Set(at.gaps)).toEqual(new Set([87]));
+    });
+  }
+
+  test('the menu on a desktop sits where Figma puts it', async ({ page }) => {
+    await page.goto('/celebration/?brodfest-site=invite');
+    await page.click('.bf-header__toggle');
+    await expect(page.locator('body')).toHaveClass(/is-menu-open/);
+    await page.waitForTimeout(1200); // the items slide in
+    const middles = await page.evaluate(() => {
+      const header = document.querySelector('.bf-header').getBoundingClientRect().bottom;
+      return [...document.querySelectorAll('.bf-menu__items a')].map((a) => {
+        const box = a.getBoundingClientRect();
+        return box.top + box.height / 2 - header;
+      });
+    });
+    // The first item's 34 box starts 92 under the header; the next is 68.9 on.
+    expect(Math.abs(middles[0] - 109)).toBeLessThanOrEqual(1);
+    expect(Math.abs(middles[4] - middles[0] - 4 * 68.9)).toBeLessThanOrEqual(1);
+  });
+
+  test('no stray lines: under the home video, or down the side of a photo', async ({ page }) => {
+    await page.goto('/?brodfest-site=invite');
+    expect(await page.locator('.bf-hero').evaluate((el) => getComputedStyle(el).borderBottomWidth)).toBe('0px');
+    // The frame's own orange shows as a hairline where a photo ends part way
+    // through a pixel, so it is there only while there is no photo.
+    await page.goto('/can-sakhara-story/?brodfest-site=invite');
+    expect(await page.locator('.bf-feature').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+  });
+
   // Luke, 10 Dec 2026: the Save the Date video stands in until Mark sends the
   // Invite's own.
   test('the Invite\'s home shows the Save the Date video until its own is in', async ({ page }) => {

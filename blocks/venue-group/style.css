@@ -70,15 +70,19 @@ main:has(.bf-venues) .bf-text:has(> .bf-area__name) + .bf-text {
   padding-top: calc(114 * var(--u));
 }
 
-/* Below desktop its area headings are 28, on a wider column than other pages. */
+/* Below desktop its area headings are 28, and may run wider than the words under
+   them, so that "Ibiza Town & Dalt Vila" keeps to one line as in the design; the
+   words keep the 575 column of every other page. The dots sit 87 under the
+   cards: Figma's gap of 47, then the dots' own 40. */
 @media (max-width: 1023.98px) {
-  main:has(.bf-venues) .bf-text:has(> .bf-area__name) {
-    padding-inline: calc(64 * var(--u) + var(--bf-shift));
-  }
-
   main:has(.bf-venues) .bf-text .bf-area__name {
+    margin-inline: calc(-48 * var(--u));
     font-size: calc(28 * var(--u));
     line-height: calc(28 * var(--u));
+  }
+
+  .bf-venues .bf-cards__dots {
+    margin-top: calc(87 * var(--u));
   }
 }
 

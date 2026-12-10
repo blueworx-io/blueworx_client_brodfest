@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.2] - 2026-12-10
+
+### Fixed
+
+- Ibiza Hot List on phones and tablets: the words under each area heading keep to the same width as every other page, "Ibiza Town & Dalt Vila" stays on one line, and the dots sit further below the INFO buttons, as in the design.
+- The Invite's home no longer has a thin gold line under the video, and the Can Sakhara Story photo no longer shows a thin orange line down its side on a tablet.
+- The Invite's menu on a computer sits where the design puts it. It was about four pixels low.
+
 ## [0.21.1] - 2026-12-10
 
 ### Fixed
