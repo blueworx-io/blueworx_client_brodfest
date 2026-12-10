@@ -1049,10 +1049,8 @@ function brodfest_page_url( $slug ) {
 		$url = home_url( 'home' === $slug ? '/' : '/' . brodfest_page_path( $slug ) . '/' );
 	}
 
-	// An editor previewing the other site stays in it as they click around.
-	$preview = brodfest_preview_site();
-
-	return '' !== $preview ? add_query_arg( BRODFEST_PREVIEW_ARG, $preview, $url ) : $url;
+	// Someone previewing the other site stays in it as they click around.
+	return brodfest_keep_preview( $url );
 }
 
 /**

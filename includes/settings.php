@@ -36,6 +36,17 @@ function brodfest_setting( $key, $fallback = '' ) {
  * @return array
  */
 function brodfest_settings_screen() {
+	$private = brodfest_private_link();
+	$share   = '' === $private ? array() : array(
+		array(
+			'id'      => 'private_link_url',
+			'kind'    => 'copytext',
+			'label'   => __( 'Link to share', 'blueworx-client-brodfest' ),
+			'default' => $private,
+			'help'    => __( 'Opens the Invite. The menu and RSVP button keep them in it.', 'blueworx-client-brodfest' ),
+		),
+	);
+
 	return array(
 		'slug'        => BRODFEST_SETTINGS_SLUG,
 		'title'       => __( 'Brodfest', 'blueworx-client-brodfest' ),
@@ -54,29 +65,39 @@ function brodfest_settings_screen() {
 					array(
 						'id'     => 'live',
 						'title'  => __( 'Live site', 'blueworx-client-brodfest' ),
-						'fields' => array(
+						'fields' => array_merge(
 							array(
-								'id'      => 'site',
-								'kind'    => 'radio',
-								'label'   => __( 'Visitors see', 'blueworx-client-brodfest' ),
-								'default' => BRODFEST_SITE_STD,
-								'options' => array(
-									array(
-										'value' => BRODFEST_SITE_STD,
-										'label' => __( 'Save the Date', 'blueworx-client-brodfest' ),
-									),
-									array(
-										'value' => BRODFEST_SITE_INVITE,
-										'label' => __( 'Invite — adds the Can Sakhara Story and Ibiza Hot List pages', 'blueworx-client-brodfest' ),
+								array(
+									'id'      => 'site',
+									'kind'    => 'radio',
+									'label'   => __( 'Visitors see', 'blueworx-client-brodfest' ),
+									'default' => BRODFEST_SITE_STD,
+									'options' => array(
+										array(
+											'value' => BRODFEST_SITE_STD,
+											'label' => __( 'Save the Date', 'blueworx-client-brodfest' ),
+										),
+										array(
+											'value' => BRODFEST_SITE_INVITE,
+											'label' => __( 'Invite — adds the Can Sakhara Story and Ibiza Hot List pages', 'blueworx-client-brodfest' ),
+										),
 									),
 								),
+								array(
+									'id'    => 'preview_invite',
+									'kind'  => 'link',
+									'label' => __( 'Preview the Invite before switching', 'blueworx-client-brodfest' ),
+									'url'   => add_query_arg( BRODFEST_PREVIEW_ARG, BRODFEST_SITE_INVITE, home_url( '/' ) ),
+								),
+								array(
+									'id'      => 'private_link',
+									'kind'    => 'toggle',
+									'label'   => __( 'Private link to the Invite', 'blueworx-client-brodfest' ),
+									'default' => false,
+									'help'    => __( 'Lets anyone with the link see the Invite without signing in. Visitors still see the site chosen above. Save, then reload this screen to get the link. Turning this off ends every link already shared.', 'blueworx-client-brodfest' ),
+								),
 							),
-							array(
-								'id'    => 'preview_invite',
-								'kind'  => 'link',
-								'label' => __( 'Preview the Invite before switching', 'blueworx-client-brodfest' ),
-								'url'   => add_query_arg( BRODFEST_PREVIEW_ARG, BRODFEST_SITE_INVITE, home_url( '/' ) ),
-							),
+							$share
 						),
 					),
 					array(

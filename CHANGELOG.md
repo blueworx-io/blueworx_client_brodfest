@@ -5,6 +5,16 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0] - 2026-12-10
+
+### Added
+
+- A private link that shows the Invite to anyone who has it, without signing in, while visitors stay on the Save the Date. Turn it on under Brodfest › Site › Live site, save, and reload the screen to copy the link. Turning it off ends every link already shared.
+
+### Fixed
+
+- The café in Cala Llonga is named Can Nuts on new sites, as it names itself, not Café Nuit. A site that already has the Ibiza Hot List keeps its own words; change the name there in the page editor.
+
 ## [0.20.0] - 2026-12-09
 
 ### Changed

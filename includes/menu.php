@@ -165,11 +165,10 @@ function brodfest_wordpress_menu_links() {
 		return array();
 	}
 
-	$items   = wp_get_nav_menu_items( $menu_id, array( 'update_post_term_cache' => false ) );
-	$preview = brodfest_preview_site();
-	$here    = get_queried_object_id();
-	$home    = home_url( '/' );
-	$links   = array();
+	$items = wp_get_nav_menu_items( $menu_id, array( 'update_post_term_cache' => false ) );
+	$here  = get_queried_object_id();
+	$home  = home_url( '/' );
+	$links = array();
 
 	foreach ( is_array( $items ) ? $items : array() as $item ) {
 		// A page in the bin, and anything in a submenu, are not shown.
@@ -179,9 +178,9 @@ function brodfest_wordpress_menu_links() {
 
 		$url = (string) $item->url;
 
-		// An editor previewing the Invite stays in it as they click around.
-		if ( '' !== $preview && 0 === strpos( $url, $home ) ) {
-			$url = add_query_arg( BRODFEST_PREVIEW_ARG, $preview, $url );
+		// Someone previewing the Invite stays in it as they click around.
+		if ( 0 === strpos( $url, $home ) ) {
+			$url = brodfest_keep_preview( $url );
 		}
 
 		$links[] = array(
