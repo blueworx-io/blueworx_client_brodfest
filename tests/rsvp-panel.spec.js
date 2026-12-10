@@ -60,6 +60,24 @@ test('the header close button and Esc close it', async ({ page }) => {
   await expectClosed(page);
 });
 
+test('RSVP opened again straight after closing keeps its form', async ({ page }) => {
+  // The form at once, so only the panel's own timing is tested.
+  const body = await (await page.request.get('/rsvp/')).text();
+  await page.route('**/rsvp/', (route) => route.fulfill({ contentType: 'text/html', body }));
+  await open(page);
+  // A slow device: the panel takes a while to start lowering again, so the
+  // close's one-second tidy-up falls due before it counts as open.
+  await page.evaluate(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (run) => setTimeout(() => frame(run), 800);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    document.querySelector('.bf-header .bf-pill').click();
+  });
+  await expect(page.locator('body')).not.toHaveClass(/is-rsvp-open/);
+  await expect(page.locator('body')).toHaveClass(/is-rsvp-open/, { timeout: 15000 });
+  await expect(panel(page).locator('[data-bf-rsvp]')).toBeVisible({ timeout: 2000 });
+});
+
 test('a reply is sent from the panel, thanked there, and CLOSE goes back up to the page', async ({ page }) => {
   await open(page);
   await fillInvitee(panel(page), { name: `Panel Guest ${Date.now()}`, email: 'panel@example.com' });

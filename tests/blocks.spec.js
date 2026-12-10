@@ -557,10 +557,11 @@ test('the Invite pages are built from the V6.01 design, with the menu it names',
     // The home page's line under the lettering is not in V5.01.
     await page.goto('/');
     await expect(page.locator('.bf-home__note')).toHaveCount(0);
-    // The Hot List is one title, then headings that never skip a level, and no buttons.
+    // The Hot List is one title, then headings that never skip a level, and only
+    // INFO buttons (Mark, 8 Dec 2026): no BOOK.
     await expectHeadingsInOrder(page, '/ibiza-hot-list/');
     await expect(page.locator('main h1')).toHaveText('IBIZA HOT LIST');
-    await expect(page.locator('.bf-card .bf-button')).toHaveCount(0);
+    await expect(page.locator('.bf-card .bf-button:not(.bf-button--info)')).toHaveCount(0);
   } finally {
     await chooseSite(page, 'Save the Date');
   }

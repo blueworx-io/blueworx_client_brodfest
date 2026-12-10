@@ -5,6 +5,22 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-09
+
+### Changed
+
+- The Invite now has Mark's latest pictures from Figma (8 Dec). Can Sakhara Story has his photo across the top (a pyramid, a ship and the rock at sunset) in place of the gold triangles. Celebration has the clean set of five photos, without the pin icon, and its description for screen readers now matches them.
+- Spacing brought back in line with Figma. Ibiza Hot List: the gaps around each group of venues, under the page title, above the area headings and around the tips; "What's on?" and the Plaça del Sol tip read as one run of lines; area headings are bigger on tablets and phones; long venue names stay on one line on desktop. Can Sakhara Story: the villa photo is as wide as the text on tablets and phones. The Invite's menu on tablets and phones has Figma's bigger text and position; the Save the Date's is unchanged.
+- The Invite's home page plays the Save the Date video for now, in place of the "Video to come" box. It is replaced as soon as an Invite video is chosen on the Brodfest settings screen.
+
+### Added
+
+- Every venue on the Ibiza Hot List has its photo and an INFO button that opens the venue's website or Instagram in a new tab. Fish Shack has no link, so no button. Links can be changed or removed per venue in the page editor.
+
+### Fixed
+
+- Opening RSVP again straight after closing it no longer shows an empty panel on slower devices.
+
 ## [0.19.0] - 2026-12-07
 
 ### Changed

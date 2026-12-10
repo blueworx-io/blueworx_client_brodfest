@@ -26,7 +26,7 @@
 					min: 1,
 					max: 6,
 					addLabel: E.__( 'Add a venue' ),
-					blank: function () { return { name: '', text: '', image: '', imageId: 0, imageAlt: '', imageDecorative: false }; },
+					blank: function () { return { name: '', text: '', infoUrl: '', image: '', imageId: 0, imageAlt: '', imageDecorative: false }; },
 					title: function ( item, i ) { return item.name || E.__( 'Venue' ) + ' ' + ( i + 1 ); },
 					fields: function ( item, i, update ) {
 						return el(
@@ -34,6 +34,7 @@
 							null,
 							E.text( E.__( 'Name' ), item.name, function ( v ) { update( { name: v } ); } ),
 							E.text( E.__( 'About the venue' ), item.text, function ( v ) { update( { text: v } ); }, { multiline: true, rows: 6 } ),
+							E.text( E.__( 'Info link (leave empty for no Info button)' ), item.infoUrl, function ( v ) { update( { infoUrl: v } ); }, { type: 'url' } ),
 							E.image( E.__( 'Photo' ), item, update, { url: 'image', id: 'imageId', alt: 'imageAlt', decorative: 'imageDecorative' } )
 						);
 					},

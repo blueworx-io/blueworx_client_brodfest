@@ -184,6 +184,22 @@ body.admin-bar .bf-menu {
   transition: color 0.2s;
 }
 
+/* The Invite's, below desktop: 80 under the header and 61 in, items 30 on a
+   68 pitch (Figma's tablet menu, V5.01). :where() leaves the desktop sizes
+   further down in charge from 1024 up. */
+:where(.brodfest-site-invite) .bf-menu__items {
+  margin: calc(80 * var(--u)) 0 0 calc(61 * var(--u) + var(--bf-shift));
+}
+
+:where(.brodfest-site-invite) .bf-menu__items li + li {
+  margin-top: calc(32 * var(--u));
+}
+
+:where(.brodfest-site-invite) .bf-menu__items a {
+  font-size: var(--text-30, calc(30 * var(--u)));
+  line-height: calc(36 * var(--u));
+}
+
 /* White on rollover, not bolder (client, 5 Nov). On focus only while the
    keyboard is in use: the menu moves focus to its first link as it opens, and
    Safari showed that link white after a tap, as if it were the current page

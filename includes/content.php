@@ -48,10 +48,29 @@ function brodfest_hero_video() {
 }
 
 /**
+ * The Save the Date video as the plugin ships it: wide from tablets up, square
+ * on phones (Luke, 6 Nov 2026).
+ *
+ * @return array<int, array{src: string, media: string}>
+ */
+function brodfest_shipped_videos() {
+	return array(
+		array(
+			'src'   => BRODFEST_PLUGIN_IMAGE . 'assets/video/BF_SAVE_THE_DATE_1920X840_V3.01.mp4',
+			'media' => '(min-width: 768px)',
+		),
+		array(
+			'src'   => BRODFEST_PLUGIN_IMAGE . 'assets/video/BF_SAVE_THE_DATE_1080X1080_V3.01.mp4',
+			'media' => '',
+		),
+	);
+}
+
+/**
  * The hero video's sources, widest first: the editor's choice on the settings
- * screen when there is one; otherwise the files on the home video block
- * (for the Save the Date, the cuts the plugin ships: wide from tablets up,
- * square on phones, Luke 6 Nov 2026). None while still to come.
+ * screen when there is one; otherwise the files on the home video block. The
+ * Invite has neither until its own video is in, so the Save the Date's stands
+ * in for it (Luke, 10 Dec 2026).
  *
  * @param array<int, array{src?: string, media?: string}> $block_videos The files listed on the block.
  * @return array<int, array{src: string, media: string}>
@@ -68,6 +87,10 @@ function brodfest_hero_videos( $block_videos = array() ) {
 		);
 	} else {
 		$videos = array();
+
+		if ( array() === (array) $block_videos && brodfest_is_invite() ) {
+			$block_videos = brodfest_shipped_videos();
+		}
 
 		foreach ( (array) $block_videos as $video ) {
 			$src = is_array( $video ) ? brodfest_media_url( $video['src'] ?? '' ) : '';

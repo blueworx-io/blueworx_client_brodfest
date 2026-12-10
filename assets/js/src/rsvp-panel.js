@@ -69,6 +69,9 @@ export function initRsvpPanel() {
 
 	const isOpen = () => document.body.classList.contains('is-rsvp-open');
 
+	// The last close's tidy-up, until it has run or RSVP is opened again.
+	let tidyUp = null;
+
 	// Puts the RSVP page's form into the panel, from that page's HTML.
 	const show = (html) => {
 		const form = new DOMParser().parseFromString(html, 'text/html').querySelector('.bf-rsvp');
@@ -112,7 +115,11 @@ export function initRsvpPanel() {
 		}
 		try {
 			const response = await fetch(pill.href, { credentials: 'same-origin' });
-			if (!show(await response.text())) {
+			const html = await response.text();
+			// Reopened straight after closing: that close must not empty the
+			// panel now the form is back in it.
+			tidyUp = null;
+			if (!show(html)) {
 				throw new Error('No form on the page');
 			}
 		} catch {
@@ -137,11 +144,13 @@ export function initRsvpPanel() {
 		pill.setAttribute('aria-expanded', 'false');
 		pill.focus({ preventScroll: true });
 		const done = () => {
-			if (!isOpen()) {
+			if (tidyUp === done) {
+				tidyUp = null;
 				panel.hidden = true;
 				panel.replaceChildren();
 			}
 		};
+		tidyUp = done;
 		panel.addEventListener('transitionend', done, { once: true });
 		// Reduced motion has no transition to end.
 		setTimeout(done, 1000);

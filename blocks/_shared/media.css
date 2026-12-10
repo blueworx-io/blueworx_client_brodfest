@@ -8,35 +8,13 @@
 
 /* ---- Media blocks ------------------------------------------------------- */
 
-.bf-strip img {
+/* Mark's Story banner photo sits in the same band as the Celebration strip. */
+.bf-strip img,
+.bf-story-banner img {
   display: block;
   width: 100%;
   height: calc(201 * var(--u));
   object-fit: cover;
-}
-
-/* The artwork keeps Figma's size, centred: its colour runs to the edges of
-   a wider window, and a narrower one trims its sides. */
-.bf-story-banner {
-  background: var(--bf-field);
-  overflow: hidden;
-}
-
-body.brodfest .bf-story-banner svg {
-  width: calc(767 * var(--u));
-  margin-left: calc(50% - 383.5 * var(--u));
-}
-
-@media (min-width: 1024px) {
-  body.brodfest .bf-story-banner svg {
-    width: calc(1920 * var(--u));
-    margin-left: calc(50% - 960 * var(--u));
-  }
-}
-
-/* The banner's backdrop shape; its peaks draw in currentColor. */
-.bf-fill-field {
-  fill: var(--bf-field);
 }
 
 .bf-feature,
@@ -61,9 +39,10 @@ body.brodfest .bf-story-banner svg {
   object-fit: cover;
 }
 
-/* Mark's V6.01 villa photo is 1760 by 920. */
+/* Mark's V6.01 villa photo is 1760 by 920; below desktop it is as wide as
+   the text above it (575 on the 767 layout). */
 .bf-feature {
-  margin: calc(158 * var(--u)) var(--bf-gutter) 0;
+  margin: calc(158 * var(--u)) var(--bf-text-gutter) 0;
   aspect-ratio: 1760 / 920;
 }
 
@@ -104,7 +83,8 @@ main:has(> .bf-feature:last-child) {
 }
 
 @media (min-width: 1024px) {
-  .bf-strip img {
+  .bf-strip img,
+  .bf-story-banner img {
     height: calc(502 * var(--u));
   }
 
