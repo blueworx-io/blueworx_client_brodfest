@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The Invite now has Mark's latest pictures from Figma (8 Dec). Can Sakhara Story has his photo across the top (a pyramid, a ship and the rock at sunset) in place of the gold triangles. Celebration has the clean set of five photos, without the pin icon, and its description for screen readers now matches them.
 - Spacing brought back in line with Figma. Ibiza Hot List: the gaps around each group of venues, under the page title, above the area headings and around the tips; "What's on?" and the Plaça del Sol tip read as one run of lines; area headings are bigger on tablets and phones; long venue names stay on one line on desktop. Can Sakhara Story: the villa photo is as wide as the text on tablets and phones. The Invite's menu on tablets and phones has Figma's bigger text and position; the Save the Date's is unchanged.
-- The Invite's home video box no longer says "Video to come"; it is a plain box until the video is in.
+- The Invite's home page plays the Save the Date video for now, in place of the "Video to come" box. It is replaced as soon as an Invite video is chosen on the Brodfest settings screen.
 
 ### Added
 

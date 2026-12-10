@@ -462,25 +462,11 @@ function brodfest_seed_blocks( $slug, $site ) {
 
 	switch ( $slug ) {
 		case 'home':
-			$wide   = 'assets/video/BF_SAVE_THE_DATE_1920X840_V3.01.mp4';
-			$square = 'assets/video/BF_SAVE_THE_DATE_1080X1080_V3.01.mp4';
-
 			return array(
 				brodfest_seed_block( 'opening' ),
 				brodfest_seed_block(
 					'hero-video',
-					$invite ? array() : array(
-						'videos' => array(
-							array(
-								'src'   => BRODFEST_PLUGIN_IMAGE . $wide,
-								'media' => '(min-width: 768px)',
-							),
-							array(
-								'src'   => BRODFEST_PLUGIN_IMAGE . $square,
-								'media' => '',
-							),
-						),
-					)
+					$invite ? array() : array( 'videos' => brodfest_shipped_videos() )
 				),
 				brodfest_seed_block(
 					'home-lettering',

@@ -275,8 +275,16 @@ test.describe('Figma review, 9 Dec', () => {
     expect(items[1].top - items[0].top).toBeCloseTo(68, 0);
   });
 
-  test('the Invite\'s home video box is plain until the video is in', async ({ page }) => {
+  // Luke, 10 Dec 2026: the Save the Date video stands in until Mark sends the
+  // Invite's own.
+  test('the Invite\'s home shows the Save the Date video until its own is in', async ({ page }) => {
     await page.goto('/?brodfest-site=invite');
-    await expect(page.locator('.bf-hero__placeholder')).toHaveText('');
+    await expect(page.locator('.bf-hero__placeholder')).toHaveCount(0);
+    const sources = page.locator('.bf-hero__video source');
+    await expect(sources).toHaveCount(2);
+    await expect(sources.nth(0)).toHaveAttribute('src', /BF_SAVE_THE_DATE_1920X840/);
+    await expect(sources.nth(0)).toHaveAttribute('media', '(min-width: 768px)');
+    await expect(sources.nth(1)).toHaveAttribute('src', /BF_SAVE_THE_DATE_1080X1080/);
+    expect((await page.request.get(await sources.nth(0).getAttribute('src'))).status()).toBe(200);
   });
 });
