@@ -46,6 +46,12 @@
   aspect-ratio: 1760 / 920;
 }
 
+/* Where the photo ends part way through a pixel, the stand-in colour behind it
+   shows as a line down its side. */
+.bf-feature:has(img) {
+  background: none;
+}
+
 main:has(> .bf-feature:last-child) {
   padding-bottom: calc(49 * var(--u));
 }

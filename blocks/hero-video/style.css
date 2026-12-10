@@ -21,10 +21,6 @@
   background: var(--bf-ph-std);
 }
 
-.brodfest-site-invite .bf-hero {
-  border-bottom: 1px solid var(--bf-gold);
-}
-
 .brodfest-site-invite .bf-hero:has(.bf-hero__placeholder) {
   background: var(--bf-ph-invite);
 }

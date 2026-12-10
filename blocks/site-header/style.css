@@ -235,6 +235,15 @@ html[data-bf-keys] .bf-menu__items a:focus-visible,
     line-height: calc(37 * var(--u));
   }
 
+  /* The Invite's starts a little higher, on a 68.9 pitch (Figma, V5.01). */
+  .brodfest-site-invite .bf-menu__items {
+    margin-top: calc(126.8 * var(--u));
+  }
+
+  .brodfest-site-invite .bf-menu__items li + li {
+    margin-top: calc(54.9 * var(--u));
+  }
+
   /* The gold divider slides out from the top as the menu opens. */
   .bf-menu__divider {
     display: block;
