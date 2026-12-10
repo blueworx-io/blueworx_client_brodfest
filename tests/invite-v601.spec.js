@@ -66,6 +66,30 @@ test.describe('Invite at 1440', () => {
     expect(line).toBeCloseTo(35, 0);
   });
 
+  // Figma frame 220:1178. Every part of the page, held to a pixel.
+  test('the Can Sakhara Story sits where the design does, part by part', async ({ page }) => {
+    await page.goto('/can-sakhara-story/?brodfest-site=invite');
+    await page.waitForLoadState('networkidle');
+    const design = {
+      '.bf-story-banner img': [0, 127.5, 1440, 376.125],
+      '.bf-text--story .bf-title': [133.5, 585.375, 1173, 37.5],
+      '.bf-text--story .bf-body:nth-of-type(1)': [292.5, 663.125, 855, 140],
+      '.bf-text--story .bf-body:nth-of-type(2)': [292.5, 838.125, 855, 140],
+      '.bf-text--story .bf-body:nth-of-type(3)': [292.5, 1013.125, 855, 70],
+      '.bf-feature': [279.7, 1240.125, 880.6, 460.14],
+      '.bf-footer__mountain': [676.5, 1860.76, 87, 52.5],
+    };
+    const off = await page.evaluate((design) => {
+      const top = document.querySelector('header.bf-header').getBoundingClientRect().top;
+      return Object.entries(design).flatMap(([sel, box]) => {
+        const r = document.querySelector(sel).getBoundingClientRect();
+        const got = [r.x, r.y - top, r.width, r.height];
+        return got.some((v, i) => Math.abs(v - box[i]) > 1) ? [`${sel}: ${got.map((v) => v.toFixed(2))}, design ${box}`] : [];
+      });
+    }, design);
+    expect(off).toEqual([]);
+  });
+
   test('the Ibiza Hot List sets its venues in rows of three, as the design does', async ({ page }) => {
     await page.goto('/ibiza-hot-list/?brodfest-site=invite');
     const group = page.locator('.bf-venues').first();

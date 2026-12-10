@@ -75,9 +75,13 @@
     padding-top: calc(110 * var(--u));
   }
 
-  .bf-strip + .bf-text,
-  .bf-story-banner + .bf-text {
+  .bf-strip + .bf-text {
     padding-top: calc(107 * var(--u));
+  }
+
+  /* Figma sets the Story's heading 81.4 under its banner at 1440. */
+  .bf-story-banner + .bf-text {
+    padding-top: calc(108.5 * var(--u));
   }
 
   /* Celebration's Dress Code sits closer than the old design's (Mark, V6.01). */
