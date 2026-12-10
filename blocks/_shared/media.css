@@ -93,7 +93,7 @@ main:has(> .bf-feature:last-child) {
     width: min(calc(1174 * var(--u)), var(--bf-column));
     height: calc(613.5 * var(--u));
     aspect-ratio: auto;
-    margin: calc(209 * var(--u)) auto 0;
+    margin: calc(210 * var(--u)) auto 0;
   }
 
   main:has(> .bf-feature:last-child) {
