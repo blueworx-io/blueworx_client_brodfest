@@ -40,6 +40,29 @@
   line-height: calc(22 * var(--u));
 }
 
+/* The heading font has no Ū, so the browser would borrow one from another
+   font. It is drawn from two letters the font does have, U and its macron,
+   while the real letter stays in the text for copying and screen readers
+   (brodfest_card_name()). */
+.bf-macron {
+  position: relative;
+  display: inline-block;
+  text-indent: 0;
+}
+
+.bf-macron::before {
+  content: "u";
+  content: "u" / "";
+}
+
+.bf-macron::after {
+  content: "¯";
+  content: "¯" / "";
+  position: absolute;
+  inset: -0.29em var(--track-wide) auto 0;
+  letter-spacing: 0;
+}
+
 .bf-placeholder-label {
   font-size: var(--text-25, calc(25 * var(--u)));
   line-height: calc(25 * var(--u));

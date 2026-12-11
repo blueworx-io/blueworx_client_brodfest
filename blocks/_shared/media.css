@@ -8,12 +8,20 @@
 
 /* ---- Media blocks ------------------------------------------------------- */
 
-/* Mark's Story banner photo sits in the same band as the Celebration strip. */
+/* Mark's Story banner photo sits in the same band as the Celebration strip.
+   The band keeps the design's shape (1920 by 502) at every width, so the whole
+   photo always shows: a set height cut heads and the sail off wide screens,
+   and the sides off narrow ones (design feedback, 11 Dec 2026). */
+.bf-strip,
+.bf-story-banner {
+  aspect-ratio: 1920 / 502;
+}
+
 .bf-strip img,
 .bf-story-banner img {
   display: block;
   width: 100%;
-  height: calc(201 * var(--u));
+  height: 100%;
   object-fit: cover;
 }
 
@@ -89,11 +97,6 @@ main:has(> .bf-feature:last-child) {
 }
 
 @media (min-width: 1024px) {
-  .bf-strip img,
-  .bf-story-banner img {
-    height: calc(502 * var(--u));
-  }
-
   /* Mark's V6.01 villa photo: 880.6 by 460.1 at 1440, 157 below the text. */
   .bf-feature {
     width: min(calc(1174 * var(--u)), var(--bf-column));

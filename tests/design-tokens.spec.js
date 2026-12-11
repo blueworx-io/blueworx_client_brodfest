@@ -56,7 +56,7 @@ test('with no theme names set, the page shows the Brodfest colours', async ({ pa
   await page.goto('/rsvp/');
   await page.addStyleTag({ content: NO_THEME });
   const field = await rgb(page, '.bf-field', 'backgroundColor');
-  expect(near(field, [33, 12, 7], 6), `field colour ${field}`).toBe(true);
+  expect(field).toEqual([33, 12, 7]);
 });
 
 test("the colours follow the theme's names", async ({ page }) => {

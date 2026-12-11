@@ -40,8 +40,8 @@
      Design); the Brodfest preset sets them to the design. The fallbacks are
      the same values, for a site without the theme. Rust and field have no
      slot there, so they are mixed from the others: with the preset, rust is
-     #632a01 (Figma's #632800, mixed on the old #0b0301 page) and field
-     lands within a few steps of #210c07. */
+     #632a01 (Figma's #632800, mixed on the old #0b0301 page) and field is
+     Figma's #210c07 exactly, a tint laid over the page colour. */
   --bf-bg: var(--color-bg, #0b0603);
   --bf-gold: var(--color-text, #d1954e);
   --bf-primary: var(--color-primary, #d1954e);
@@ -49,7 +49,7 @@
      one for readability, and the titles must stay the design's orange. */
   --bf-orange: var(--color-accent, #a24300);
   --bf-rust: color-mix(in srgb, var(--bf-orange) 58.3%, var(--bf-bg));
-  --bf-field: color-mix(in srgb, var(--bf-bg) 86%, color-mix(in srgb, var(--bf-orange) 71.4%, var(--bf-gold)));
+  --bf-field: color-mix(in srgb, var(--bf-bg) 75%, #631e13);
   --bf-white: #ffffff;
   --bf-ph-std: #d800ba;
   --bf-ph-invite: #009ad6;

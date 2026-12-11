@@ -230,6 +230,18 @@ function brodfest_text( $text ) {
 }
 
 /**
+ * A card's name, escaped. The heading font has no Ū, so that one letter is
+ * wrapped for type.css to draw from the font's own U and macron; the letter
+ * itself stays in the text, hidden from sight.
+ *
+ * @param string $name The name, as it is saved.
+ * @return string
+ */
+function brodfest_card_name( $name ) {
+	return (string) preg_replace( '/[ūŪ]/u', '<span class="bf-macron"><span class="sr-only">$0</span></span>', esc_html( (string) $name ) );
+}
+
+/**
  * Turns each email address in escaped copy into a bold mailto link (client,
  * 6 Nov 2026).
  *
