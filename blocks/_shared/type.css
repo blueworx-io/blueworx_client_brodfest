@@ -40,6 +40,35 @@
   line-height: calc(22 * var(--u));
 }
 
+/* The heading font has no Ū, so the browser would borrow one from another
+   font. It is drawn from two letters the font does have, U and its macron,
+   while the real letter stays in the text for copying and screen readers
+   (brodfest_card_name()). */
+.bf-macron::before {
+  content: "u";
+  content: "u" / "";
+}
+
+/* The bar, pulled back over the middle of the U and lifted to where the font
+   sets the dots on its Ü. The font's U is 0.646em wide and its macron 0.5em, and
+   the two margins take back all the room the bar would use. */
+.bf-macron::after {
+  content: "¯";
+  content: "¯" / "";
+  position: relative;
+  top: -0.29em;
+  margin-inline: calc(-0.573em - var(--track-wide)) calc(0.073em + var(--track-wide));
+  letter-spacing: 0;
+}
+
+/* The real letter stays in the line, at no size. Taken out of it, a screen
+   reader would read the name as separate letters. */
+.bf-macron > span {
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+}
+
 .bf-placeholder-label {
   font-size: var(--text-25, calc(25 * var(--u)));
   line-height: calc(25 * var(--u));

@@ -5,6 +5,14 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.3] - 2026-12-11
+
+### Fixed
+
+- The Celebration and Can Sakhara Story banners show the whole photo on every screen. Wide screens were cutting off the top and bottom, and small laptops the sides.
+- Ibiza Hot List: the Ū in Nūn matches the rest of the name, and the small headings ("For something a little special" and the others) are in the design's heavier Futura Book.
+- The RSVP form's boxes are the design's exact colour. This also applies to the Save the Date's RSVP page, where the change is very slight.
+
 ## [0.21.2] - 2026-12-10
 
 ### Fixed

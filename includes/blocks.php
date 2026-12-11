@@ -314,7 +314,7 @@ function brodfest_print_cards( $cards, $args = array() ) {
 							<img src="<?php echo esc_url( $image ); ?>" alt="<?php echo brodfest_alt( $card['imageAlt'] ?? '', ! empty( $card['imageDecorative'] ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by brodfest_alt(). ?>" loading="lazy" />
 						<?php endif; ?>
 					</div>
-					<h<?php echo (int) $level; ?> class="bf-card__name"><?php echo esc_html( $name ); ?></h<?php echo (int) $level; ?>>
+					<h<?php echo (int) $level; ?> class="bf-card__name"><?php echo brodfest_card_name( $name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by brodfest_card_name(). ?></h<?php echo (int) $level; ?>>
 					<p class="bf-card__text"><?php echo brodfest_text( (string) ( $card['text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by brodfest_text(). ?></p>
 					<?php if ( '' !== trim( (string) ( $card['url'] ?? '' ) ) ) : ?>
 						<a class="bf-button bf-button--card" href="<?php echo esc_url( (string) $card['url'] ); ?>">

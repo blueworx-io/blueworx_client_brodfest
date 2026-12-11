@@ -361,3 +361,71 @@ test.describe('Figma review, 9 Dec', () => {
     expect((await page.request.get(await sources.nth(0).getAttribute('src'))).status()).toBe(200);
   });
 });
+
+// The design feedback of 11 Dec.
+test.describe('Design feedback, 11 Dec', () => {
+  test.beforeEach(async ({ page }) => {
+    await skipIntro(page);
+    await loginAsAdmin(page);
+  });
+
+  for (const [path, selector] of [['/celebration/', '.bf-strip'], ['/can-sakhara-story/', '.bf-story-banner']]) {
+    test(`${path} shows its whole banner at every width`, async ({ page }) => {
+      await page.goto(`${path}?brodfest-site=invite`);
+      const img = page.locator(`${selector} img`).first();
+      for (const width of [768, 1023, 1024, 1280, 1440, 1920, 2560]) {
+        await page.setViewportSize({ width, height: 900 });
+        const shown = await img.evaluate(async (el) => {
+          await el.decode();
+          const box = el.getBoundingClientRect();
+          const scale = Math.max(box.width / el.naturalWidth, box.height / el.naturalHeight);
+          return { width: box.width, across: box.width / (el.naturalWidth * scale), down: box.height / (el.naturalHeight * scale) };
+        });
+        expect(shown.width, `width at ${width}`).toBeCloseTo(width, 0);
+        // The design's own frame trims 1% of the photo's height; nothing more may go.
+        expect(shown.across, `sides at ${width}`).toBeGreaterThan(0.985);
+        expect(shown.down, `top and bottom at ${width}`).toBeGreaterThan(0.985);
+      }
+    });
+  }
+
+  test('the Ū of Nūn is drawn with the heading font\'s own letters, and still reads as Nūn', async ({ page }) => {
+    await page.goto('/ibiza-hot-list/?brodfest-site=invite');
+    const name = page.locator('.bf-venues .bf-card__name').first();
+    await expect(name).toHaveText('Nūn');
+    // One word to a screen reader, not "N ū N".
+    await expect(name).toHaveAccessibleName('Nūn');
+    const letter = name.locator('.bf-macron');
+    await expect(letter).toHaveCount(1);
+    const drawn = await letter.evaluate((el) => ({
+      letter: getComputedStyle(el, '::before').content,
+      bar: getComputedStyle(el, '::after').content,
+      hidden: el.firstElementChild.getBoundingClientRect().width,
+    }));
+    expect(drawn.letter).toContain('"u"');
+    expect(drawn.bar).toContain('"¯"');
+    expect(drawn.hidden).toBeLessThanOrEqual(1);
+    // Every other name is left as plain text.
+    await expect(page.locator('.bf-macron')).toHaveCount(1);
+  });
+
+  test('Hot List sub-headings are in Book, not Light', async ({ page }) => {
+    await page.goto('/ibiza-hot-list/?brodfest-site=invite');
+    for (const label of await page.locator('.bf-venues__label').all()) {
+      await expect(label).toHaveCSS('font-weight', '400');
+    }
+  });
+
+  test('the RSVP boxes are the design\'s colour', async ({ page }) => {
+    await page.goto('/rsvp/?brodfest-site=invite');
+    // Read off a canvas, as a mixed colour is not reported as rgb().
+    const colours = await page.locator('.bf-rsvp .bf-field').evaluateAll((boxes) => boxes.map((box) => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      ctx.fillStyle = getComputedStyle(box).backgroundColor;
+      ctx.fillRect(0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)).join();
+    }));
+    expect(colours.length).toBeGreaterThan(3);
+    expect([...new Set(colours)]).toEqual(['33,12,7']);
+  });
+});
