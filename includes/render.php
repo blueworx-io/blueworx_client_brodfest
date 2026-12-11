@@ -238,7 +238,7 @@ function brodfest_text( $text ) {
  * @return string
  */
 function brodfest_card_name( $name ) {
-	return (string) preg_replace( '/[ūŪ]/u', '<span class="bf-macron"><span class="sr-only">$0</span></span>', esc_html( (string) $name ) );
+	return (string) preg_replace( '/[ūŪ]/u', '<span class="bf-macron"><span>$0</span></span>', esc_html( (string) $name ) );
 }
 
 /**

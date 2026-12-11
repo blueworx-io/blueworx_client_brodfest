@@ -393,6 +393,8 @@ test.describe('Design feedback, 11 Dec', () => {
     await page.goto('/ibiza-hot-list/?brodfest-site=invite');
     const name = page.locator('.bf-venues .bf-card__name').first();
     await expect(name).toHaveText('Nūn');
+    // One word to a screen reader, not "N ū N".
+    await expect(name).toHaveAccessibleName('Nūn');
     const letter = name.locator('.bf-macron');
     await expect(letter).toHaveCount(1);
     const drawn = await letter.evaluate((el) => ({

@@ -474,7 +474,8 @@ test('a venue group has a label, an optional introduction and venue cards with n
   expect(out).toContain('One of our favourite corners.');
   expect(out).toContain('alt="The restaurant on the beach"');
   expect(out).toContain('<h3');
-  expect(out).toContain('NŪN');
+  // The Ū is wrapped, to be drawn in the heading font; the name is still whole.
+  expect(out.replace(/<[^>]+>/g, '')).toContain('NŪN');
   // As designed, a venue has no Book or Info button.
   expect(out).not.toContain('bf-button');
   expect(out).toContain('bf-cards--wrap');
