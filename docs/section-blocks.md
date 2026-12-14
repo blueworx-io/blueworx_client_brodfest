@@ -123,6 +123,23 @@ created or the plugin first updates past 0.16.0. After that the words belong to
 the page and an update never overwrites them. A page with content already is
 left alone. To change what a **new** page starts with, change `seed.php`.
 
+To change the words of pages that already exist, `includes/copy-refresh.php` lists the
+old text and the new, and changes each only where it is still exactly as the plugin
+wrote it, once, after the V6.01 refresh (`brodfest_copy_14dec` records it). A sentence
+someone rewrote, and every other word, is left alone.
+
+A venue card's words can hold **double stars** round words to make them bold
+(`brodfest_card_text()`); nothing else in them is markup.
+
+**The Invite's own home video.** Until a video is set on the Invite's home page, it
+plays the Save the Date video (`brodfest_hero_videos()`). Mark's Invite videos (14 Dec
+2026: `BF_INVITE_VIDEO_1920X840_V4.04.mp4` wide, `BF_INVITE_VIDEO_1080X1350_V1.01.mp4`
+for phones) are about 70 MB each, too big to ship in the plugin, so they go in the
+Media Library. To swap them in, with no code: upload both, edit the Invite's Home page,
+open its Home video section and add the wide one with `(min-width: 768px)` under
+"Shown when the screen is", then the phone one with that box empty. (Or choose one
+video for every screen under Brodfest › Site.)
+
 ## Styles
 
 Each section's styles are in `blocks/`, in `style.css` or, where sections share
@@ -131,14 +148,22 @@ the page draws them and `npm run build` turns them into the one stylesheet,
 `assets/css/public.css`, which is committed. (No per-block stylesheet is loaded:
 the Foundation allows this where markup has to match an existing design exactly.)
 
-Fonts and sizes are the theme's named styles with today's value behind each name:
-`var(--font-heading, …)` and `var(--text-37, calc(37 * var(--u)))`. The theme has
-no `--text-*` names yet, so the fallbacks are what shows. **Before the theme can
-take over the sizes**, its names (and Figma's variables) have to be added:
-`--text-13, 18, 20, 22, 23, 25, 26, 27, 30, 34, 35, 37, 48, 50`. Sizes are
-Figma pixels (`--u`), which the theme does not have either; mapping them onto
-`--space-*` is still to decide. `node ../bluegroup_core_foundation/scripts/check-section-styles.mjs`
-passes.
+Fonts are the theme's named styles with today's value behind each name:
+`var(--font-heading, …)`. Text sizes are Brodfest's own names, `--text-13` to
+`--text-50`, declared in `assets/css/src/app.css` (Luke, 26 Nov 2026), so the
+fallback written beside each use never shows. Each is Figma pixels (`--u`): the
+number at 1px to the pixel up to 1023 wide, and three-quarters of it from 1024 up.
+
+**None of them can be one of the theme's named sizes** (checked against theme
+2.47.0, `--text-display` to `--text-caption`, 14 Dec 2026). The theme's sizes are
+one fixed value from 640 wide and another below it, and the visitor's
+type-size choice scales the headings. Brodfest's change at 1024, so no theme size is
+the same at 640 to 1023 and from 1024 up: for example `--text-48` is 48px and then
+36px, where the theme's `--text-h1` is 48px and `--text-h2` 36px. Swapping a name
+would move the text off the design by up to a quarter of its size at some widths.
+Bringing the sizes and the Figma variables together is a decision for the theme and
+the design system, not for this plugin. Sizes are not mapped onto `--space-*`
+either. `node ../bluegroup_core_foundation/scripts/check-section-styles.mjs` reports one size, the 28px in `blocks/venue-group/style.css`, which is left for the theme card.
 
 ## The page lock
 

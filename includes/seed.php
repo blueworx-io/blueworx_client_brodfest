@@ -52,9 +52,9 @@ function brodfest_seed_copy( $key ) {
 		'invitation' => 'Your invitation and the full Brodfest Ibiza website will land before Christmas',
 		'dress_code' => 'Black, Gold & Ibiza Bold',
 		'story'      => array(
-			'Saqqara, ancient Egypt. The first pyramid in history and the world’s oldest complete monumental stone structure rises from the desert sands of north Africa. The Saqqara step pyramid is designed to make an unmissable, colossal architectural statement to the far horizon. But the true purpose is only revealed by crossing into the interior, which serves to protect and preserve the pharaoh’s deeply personal treasures for the afterlife within its stepped walls.',
-			'Can Sakhara, modern Ibiza. On the island named in honour of Bes, the Egyptian god of music and dance, an imposing, angular house is carved high into the diagonal of a prominent, pyramid-shaped hill. Visible from miles around, it exudes its own brand of bold, Balearic architectural bravado. But as with its Egyptian namesake the strong architectural bones conceal a more nuanced, personal and creative story which unfolds within.',
-			'Welcome to Can Sakhara, Peter’s home in Ibiza. Unique. True to its architectural self. Completely comfortable in its own unorthodox skin. Can Sakhara is Balearic rock ’n roll…with a fine art soul.',
+			'Saqqara, ancient Egypt. The first pyramid in history, and the world’s oldest complete monumental stone structure, rises from the desert sands of north Africa. The Saqqara step pyramid is designed to make an unmissable, colossal architectural statement to the far horizon. But its true purpose is only revealed by crossing into the interior, which serves to preserve the pharaoh’s deeply personal treasures for the afterlife within the iconic stepped walls.',
+			'Can Sakhara, modern Ibiza. On the island named Ibosim in honour of Bes, the Egyptian god of music and dance, an imposing, angular house is carved high into the diagonal line of a prominent, pyramid-shaped hill. Also visible from miles around, it exudes its own brand of bold, Balearic bravado. But as with its Egyptian namesake, the strong architectural bones conceal a more nuanced, personal story within.',
+			'Welcome to Can Sakhara, Peter’s home in Ibiza. Unique, yet true to its architectural roots. Completely comfortable in its own unorthodox skin. Can Sakhara is Balearic rock ’n roll... with a fine art soul.',
 		),
 		'transport'  => 'To make your evening as effortless as possible (and to make sure the neighbours don’t alert the police!), it’s essential that we provide transfers to and from the party. Guests are warmly invited to join a vehicle from any of our recommended hotels below, and our guest liaison team will be in touch in due course to make personal arrangements with you. There will be no vehicle access or parking at the house on the evening of the party, so we ask that guests do not arrive in private cars or by taxi. If you are staying elsewhere on the island, simply take a taxi to the nearest listed hotel and join one of our organised transfers from there. We look forward to welcoming you.',
 		'stay'       => 'If you’re looking for somewhere to stay, we’ve gathered a few of our favourite hotels across three of the island’s loveliest areas, each chosen for its comfort, character and easy connection to the celebration.',
@@ -188,7 +188,7 @@ function brodfest_seed_hot_list_items() {
 			'For something a little special',
 			'',
 			array(
-				array( 'Lavanda', 'A cool, vibey spot right on Talamanca Beach, with genuinely good service, delicious food and a contemporary Ibiza feel. Perfect for a leisurely lunch or dinner by the sea.' ),
+				array( 'Lavanda', 'A welcoming, vibey spot right on Talamanca Beach, with genuinely good service, delicious food and an authentic Ibiza feel. Perfect for a leisurely lunch or dinner by the sea.' ),
 				array( 'Sa Punta', 'At the far end of Talamanca Beach, this wonderful fine-dining restaurant boasts beautiful views across the bay towards Dalt Vila, Ibiza’s historic Old Town.' ),
 				array( 'Patchwork', 'The colourful Lebanese rooftop restaurant at Sa Punta. A great alternative for sharing plates, cocktails and spectacular views.' ),
 			),
@@ -230,17 +230,17 @@ function brodfest_seed_hot_list_items() {
 		array( 'text', 2, 'REST OF IBIZA', array( 'No trip to Ibiza would be complete without a long lunch by the sea. If you fancy venturing a little further afield, here are some of our recommendations for a fabulous day on the island. Think beautiful bays, exceptional food, chilled rosé and, quite possibly, lunch that rolls into the evening.' ) ),
 		array(
 			'venues',
-			'Island Beach Clubs & Restaurants',
+			'Island beach clubs & restaurants',
 			'',
 			array(
-				array( 'Aiyanna', '(Cala Nova) Overlooking the turquoise waters of Cala Nova on the island’s east coast, Aiyanna combines colourful bohemian styling with fresh, contemporary Mediterranean cuisine.' ),
-				array( 'Cala Bassa Club', '(Cala Bassa) Set on one of the island’s most beautiful sandy bays, surrounded by ancient sabina trees and crystal-clear waters. With several dining options, from Mediterranean seafood and paella to sushi and more casual bites, this is a great choice for an entire day at the beach.' ),
-				array( 'Blue Marlin', '(Cala Jondal) One of Ibiza’s best-known beach clubs. Expect a glamorous crowd, yachts anchored in the bay, DJs, cocktails and a livelier atmosphere as the afternoon progresses. If you’re looking for the full, high-energy Ibiza beach club experience, this is one to consider.' ),
-				array( 'Tropicana', '(Cala Jondal) A long-established Ibiza favourite offering a more relaxed, traditional beach club experience than some of its glamorous neighbours. Excellent for fresh fish, seafood and classic Spanish rice dishes, with friendly service and an easy-going atmosphere. A lovely spot to while away an afternoon.' ),
+				array( 'Aiyanna', '**Cala Nova.** Overlooking the turquoise waters of Cala Nova on the island’s east coast, Aiyanna combines colourful bohemian styling with fresh, contemporary Mediterranean cuisine.' ),
+				array( 'Cala Bassa Club', '**Cala Bassa.** Set on one of the island’s most beautiful sandy bays, surrounded by ancient sabina trees and crystal-clear waters. With several dining options, from Mediterranean seafood and paella to sushi and more casual bites, this is a great choice for an entire day at the beach.' ),
+				array( 'Blue Marlin', '**Cala Jondal.** One of Ibiza’s best-known beach clubs. Expect a glamorous crowd, yachts anchored in the bay, DJs, cocktails and a livelier atmosphere as the afternoon progresses. If you’re looking for the full, high-energy Ibiza beach club experience, this is one to consider.' ),
+				array( 'Tropicana', '**Cala Jondal.** A long-established Ibiza favourite offering a more relaxed, traditional beach club experience than some of its glamorous neighbours. Excellent for fresh fish, seafood and classic Spanish rice dishes, with friendly service and an easy-going atmosphere. A lovely spot to while away an afternoon.' ),
 			),
 		),
 		array( 'block', array( 'The Brodfest tip: If you’re planning to spend the day at the beach, we recommend booking your sunbeds or daybeds in advance, as well as your restaurant table. Check directly with each venue for beach reservations, prices and any minimum spend requirements.' ) ),
-		array( 'text', 2, 'IBIZA TOWN & DALT VILA', array( 'Away from the beaches, Ibiza Town (Eivissa) has a charm entirely of its own. A wonderful mix of Mediterranean street life, independent boutiques, bustling squares, stylish bars and restaurants, all overlooked by the spectacular fortified old town of Dalt Vila, a UNESCO World Heritage Site.', 'It’s well worth dedicating an afternoon or evening to exploring the town, soaking up the atmosphere and discovering a different side of Ibiza.' ) ),
+		array( 'text', 2, 'IBIZA TOWN & DALT VILA', array( 'Away from the beaches, Ibiza Town (Eivissa) has a charm entirely of its own. A wonderful mix of Mediterranean street life, independent boutiques, bustling squares, art galleries and museums, stylish bars and restaurants; all overlooked by the spectacular fortified old town of Dalt Vila, a UNESCO World Heritage Site.', 'It’s well worth dedicating an afternoon or evening to exploring the town, soaking up the atmosphere and discovering a different side of Ibiza.' ) ),
 		array(
 			'venues',
 			'Cocktails & aperitifs',
@@ -273,7 +273,7 @@ function brodfest_seed_hot_list_items() {
 			),
 		),
 		array( 'block', array( 'Beyond our recommendations, Dalt Vila is simply wonderful for exploring. Lose yourself amongst the winding cobbled streets, discover hidden squares and little boutiques, and take your pick from the many restaurants, bars and ice cream parlours along the way.', 'The Brodfest tip: Leave the heels at home for this one – those beautiful cobbled streets can be quite a challenge!' ), true ),
-		array( 'text', 2, 'IBIZA NIGHT CLUBS', array( 'Ibiza is synonymous with dance music and is home to some of the most iconic clubs in the world. From legendary dancefloors and intimate venues to spectacular open-air parties and vast, technologically advanced superclubs, there’s something for every kind of clubber.' ) ),
+		array( 'text', 2, 'IBIZA NIGHTCLUBS', array( 'Ibiza is synonymous with dance music and is home to some of the most iconic clubs in the world. From legendary dancefloors and intimate venues to spectacular open-air parties and vast, technologically advanced superclubs, there’s something for every kind of clubber.' ) ),
 		array(
 			'venues',
 			'Ibiza Town & Marina Botafoch',
@@ -368,6 +368,59 @@ function brodfest_seed_venue_media() {
 }
 
 /**
+ * What each Hot List venue's photo shows, for people who cannot see it (the
+ * photos are Mark's, 8 Dec 2026). Each is the venue's name and what is in the
+ * picture.
+ *
+ * @return array<string, string> Venue name => alt text.
+ */
+function brodfest_seed_venue_alts() {
+	return array(
+		'Nūn'              => 'Nūn: a long dining table laid on a wooden terrace above the beach at golden hour',
+		'Shanti'           => 'Shanti: the restaurant’s pale pink wall with its name on it, framed by palm leaves',
+		'Amante'           => 'Amante: white sunbeds on the sand of a sheltered cove beneath a rocky cliff',
+		'MOOS'             => 'MOOS: the café counter, with a neon “Fresh & Healthy” sign above it',
+		'Can Nuts'         => 'Can Nuts: colourful tables and chairs under bright parasols on the café’s terrace',
+		'Lavanda'          => 'Lavanda: the whitewashed restaurant with its sign, tables outside and a tall palm tree',
+		'Sa Punta'         => 'Sa Punta: diners on the open-sided terrace beside the bay at sunset',
+		'Patchwork'        => 'Patchwork: set tables and patterned cushions on the rooftop terrace, with the bay behind',
+		'Fish Shack'       => 'Fish Shack: a thatched shack on the rocks above the deep blue sea',
+		'Hostal Talamanca' => 'Hostal Talamanca: a table laid for dinner on the beachfront terrace as the sun sets over the bay',
+		'Il Giardinetto'   => 'Il Giardinetto: restaurant tables under large parasols, with bright pink bougainvillea',
+		'StreetXO Ibiza'   => 'StreetXO Ibiza: the red-lit bar and bold, theatrical dining room',
+		'Minami'           => 'Minami: a chef working flames on a glowing teppanyaki counter',
+		'Beachouse'        => 'Beachouse: thatched beachfront terrace with wooden tables and cushioned seating',
+		'Coco Beach'       => 'Coco Beach: a view through the open front of the restaurant to parasols on the beach',
+		'Nassau'           => 'Nassau: tables and chairs on a shaded terrace with views over the sea',
+		'Tanit Beach'      => 'Tanit Beach: round tables laid with glasses on the covered terrace, beside a large sculpted face',
+		'Playa Soleil'     => 'Playa Soleil: long tables beneath woven canopies at the beach club',
+		'Passion Café'     => 'Passion Café: the café’s doorway, with a table and chairs inside',
+		'Aiyanna'          => 'Aiyanna: dining tables on a wooden deck under palm trees, beside a sandy cove',
+		'Cala Bassa Club'  => 'Cala Bassa Club: white sunbeds and parasols on the sandy beach',
+		'Blue Marlin'      => 'Blue Marlin: a crowd dancing beneath pine trees at sunset',
+		'Tropicana'        => 'Tropicana: round tables laid for lunch on the sand, under thatched parasols',
+		'Room Service'     => 'Room Service: a dark, stylish bar lined with bottles, with high stools at the counter',
+		'UP'               => 'UP: tables, chairs and parasols on the sunny rooftop terrace',
+		'Jara'             => 'Jara: a curved white bar and dining room, with an orange ring light and plants',
+		'Montesol'         => 'Montesol: rooftop tables glowing at dusk, with the white old town of Dalt Vila behind',
+		'El Náutico'       => 'El Náutico: wine glasses and a lamp on a table, with harbour lights blurred behind',
+		'La Oliva'         => 'La Oliva: a whitewashed street terrace with tables laid and the restaurant’s sign above',
+		'La Dispensa'      => 'La Dispensa: the eclectic dining room, with shelves of jars and bottles up the walls',
+		'Plaza del Sol'    => 'Plaza del Sol: wooden tables and crates of lemons on the terrace, against whitewashed walls',
+		'Ca’n Raio'        => 'Ca’n Raio: tables set outside beside a carved wooden door and blue-framed windows',
+		'S’Escalinata'     => 'S’Escalinata: colourful cushions and beanbags along the white stone steps',
+		'Pacha'            => 'Pacha: a packed dancefloor under pink and teal lights',
+		'Chinois'          => 'Chinois: dancers in front of the DJ, under a mirror ball and warm orange lights',
+		'Amnesia'          => 'Amnesia: a huge crowd under purple lights in the vaulted main room',
+		'[UNVRS]'          => 'UNVRS: a DJ with arms raised in front of a vast crowd in a dark arena',
+		'Hï Ibiza'         => 'Hï Ibiza: a crowd beneath a rig of blue laser light',
+		'Ushuaïa'          => 'Ushuaïa: the open-air stage and its arch, above a dancing crowd',
+		'528 Ibiza'        => '528 Ibiza: a crowd at an open-air party among the trees, at sunset',
+		'Pikes'            => 'Pikes: dancers around a mirror ball in a whitewashed room',
+	);
+}
+
+/**
  * The Ibiza Hot List's blocks.
  *
  * @return array[]
@@ -375,6 +428,7 @@ function brodfest_seed_venue_media() {
 function brodfest_seed_hot_list() {
 	$blocks = array();
 	$media  = brodfest_seed_venue_media();
+	$alts   = brodfest_seed_venue_alts();
 
 	foreach ( brodfest_seed_hot_list_items() as $item ) {
 		if ( 'text' === $item[0] ) {
@@ -398,7 +452,7 @@ function brodfest_seed_hot_list() {
 					'name'   => $item[1],
 					'intro'  => $item[2],
 					'venues' => array_map(
-						static function ( $venue ) use ( $media ) {
+						static function ( $venue ) use ( $media, $alts ) {
 							$photo = $media[ $venue[0] ][0] ?? '';
 
 							return array(
@@ -406,8 +460,8 @@ function brodfest_seed_hot_list() {
 								'text'            => $venue[1],
 								'image'           => '' === $photo ? '' : BRODFEST_PLUGIN_IMAGE . 'assets/img/venues/' . $photo . '.jpg',
 								'imageId'         => 0,
-								'imageAlt'        => '',
-								'imageDecorative' => true,
+								'imageAlt'        => $alts[ $venue[0] ] ?? '',
+								'imageDecorative' => ! isset( $alts[ $venue[0] ] ),
 								'infoUrl'         => $media[ $venue[0] ][1] ?? '',
 							);
 						},
@@ -483,6 +537,8 @@ function brodfest_seed_blocks( $slug, $site ) {
 		case 'celebrate':
 			if ( $invite ) {
 				$copy = brodfest_seed_copy( 'celebrate' );
+				// A space after the dots (Mark, 14 Dec 2026); the Save the Date keeps the client's words.
+				$copy[0] = str_replace( 'Mediterranean…welcome', 'Mediterranean… welcome', $copy[0] );
 
 				return array(
 					brodfest_seed_block(
@@ -511,7 +567,7 @@ function brodfest_seed_blocks( $slug, $site ) {
 					'feature-image',
 					array(
 						'image'    => BRODFEST_PLUGIN_IMAGE . 'assets/img/story-villa.jpg',
-						'imageAlt' => 'Can Sakhara at dusk, its lit terraces and pool beneath the pyramid-shaped hill',
+						'imageAlt' => 'Can Sakhara at night from above, its terraces, pool and rooms lit up against the dark hillside',
 					)
 				),
 			);

@@ -5,6 +5,19 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.0] - 2026-12-14
+
+### Changed
+
+- Mark's 14 Dec changes to the Invite's words. Celebration has a space after the dots. The Can Sakhara Story's three paragraphs are his new ones. On the Ibiza Hot List, Lavanda is "welcoming" and "an authentic Ibiza feel"; "Island beach clubs & restaurants" is in lower case; Cala Nova, Cala Bassa and Cala Jondal open their venue with the name in bold and a full stop, without brackets; the Ibiza Town paragraph is his new one; and the heading reads IBIZA NIGHTCLUBS. A site that already has these pages gets the new words once, on its next visit, wherever the sentence is still as the plugin wrote it; a sentence someone has rewritten is left alone.
+- In a venue's words, put double stars round words to make them bold (for example **Cala Jondal.**). The editor says so under "About the venue".
+- Mark's new photos: the Celebration strip without the mistake, and the Can Sakhara Story's villa at night, shown about 1300 wide in his design (975 at 1440). Its description for screen readers matches the new photo.
+- The Invite's calendar entry no longer says "Full invitation and information coming soon." It carries the party's description, as the Save the Date's does.
+
+### Fixed
+
+- Every Ibiza Hot List photo has words for screen readers (the venue's name and what the photo shows). They were all marked as decoration with none.
+
 ## [0.21.3] - 2026-12-11
 
 ### Fixed

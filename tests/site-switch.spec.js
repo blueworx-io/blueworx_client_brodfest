@@ -640,3 +640,74 @@ test('a retry noted by the previous revision (post id => md5) is still finished 
     await page.request.get('/');
   }
 });
+
+// The Invite's pages as the plugin made them just before Mark's changes of 14 Dec.
+const BEFORE_14DEC = (name) => readFileSync(new URL(`./fixtures/invite-before-14dec/${name}.html`, import.meta.url), 'utf8');
+
+test('a site with the pages as they were gets Mark\'s 14 Dec words, and a sentence someone rewrote is kept', async ({ page }) => {
+  const admin = await adminFor(page);
+  const celebrate = await admin.held('Celebration');
+  const story = await admin.held('Can Sakhara Story');
+  const hotList = await admin.held('Ibiza Hot List');
+  const freshCelebrate = celebrate.content.raw;
+  const freshStory = story.content.raw;
+  const freshHotList = hotList.content.raw;
+
+  // Someone rewrote the second paragraph of the story; the other two are as they were.
+  const rewritten = BEFORE_14DEC('can-sakhara-story').replace(/Can Sakhara, modern Ibiza\. On the island named in honour of Bes[^"]*/, 'MY OWN PARAGRAPH.');
+  expect(rewritten).not.toBe(BEFORE_14DEC('can-sakhara-story'));
+
+  try {
+    await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: BEFORE_14DEC('celebrate') });
+    await admin.act('setPost', { id: story.id, title: story.title.raw, content: rewritten });
+    await admin.act('setPost', { id: hotList.id, title: hotList.title.raw, content: BEFORE_14DEC('recommendations') });
+    await admin.act('resetCopyRefresh');
+
+    await page.request.get('/');
+
+    // Only the sentences Mark changed were changed; the page is otherwise what the plugin starts with now.
+    expect((await admin.held('Celebration')).content.raw).toBe(freshCelebrate);
+    expect((await admin.held('Ibiza Hot List')).content.raw, 'Hot List words and photo descriptions').toBe(freshHotList);
+    const storyAfter = (await admin.held('Can Sakhara Story')).content.raw;
+    expect(storyAfter).toContain('MY OWN PARAGRAPH.');
+    expect(storyAfter, 'the first paragraph is Mark\'s').toContain('rises from the desert sands of north Africa. The Saqqara step pyramid is designed to make an unmissable, colossal');
+    expect(storyAfter).toContain('Unique, yet true to its architectural roots.');
+    expect(storyAfter).not.toContain('Unique. True to its architectural self.');
+
+    // Done once: the old words put back are not changed again.
+    await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: BEFORE_14DEC('celebrate') });
+    await page.request.get('/');
+    expect((await admin.held('Celebration')).content.raw, 'done once').toBe(BEFORE_14DEC('celebrate'));
+  } finally {
+    await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: freshCelebrate });
+    await admin.act('setPost', { id: story.id, title: story.title.raw, content: freshStory });
+    await admin.act('setPost', { id: hotList.id, title: hotList.title.raw, content: freshHotList });
+    await admin.act('resetCopyRefresh');
+    await page.request.get('/');
+  }
+});
+
+// Luke, 14 Dec 2026: swapping in the Invite's own video must need no code.
+test('the Invite\'s own video, once added to the home page\'s video section, replaces the Save the Date\'s', async ({ page }) => {
+  const admin = await adminFor(page);
+  const home = await admin.held('Home');
+  const fresh = home.content.raw;
+  expect(fresh).toContain('wp:brodfest/hero-video');
+  expect(fresh, 'no video of its own yet').toMatch(/<!-- wp:brodfest\/hero-video \/-->/);
+
+  try {
+    const own = fresh.replace(
+      '<!-- wp:brodfest/hero-video /-->',
+      `<!-- wp:brodfest/hero-video ${JSON.stringify({ videos: [{ src: 'https://example.com/invite-wide.mp4', media: '(min-width: 768px)' }, { src: 'https://example.com/invite-square.mp4', media: '' }] })} /-->`
+    );
+    await admin.act('setPost', { id: home.id, title: home.title.raw, content: own });
+    await page.goto('/?brodfest-site=invite');
+    const sources = page.locator('.bf-hero__video source');
+    await expect(sources).toHaveCount(2);
+    await expect(sources.nth(0)).toHaveAttribute('src', 'https://example.com/invite-wide.mp4');
+    await expect(sources.nth(0)).toHaveAttribute('media', '(min-width: 768px)');
+    await expect(sources.nth(1)).toHaveAttribute('src', 'https://example.com/invite-square.mp4');
+  } finally {
+    await admin.act('setPost', { id: home.id, title: home.title.raw, content: fresh });
+  }
+});

@@ -244,6 +244,9 @@ add_action(
 							$wpdb->update( $wpdb->posts, array( 'post_title' => $value['title'], 'post_content' => $value['content'] ), array( 'ID' => (int) $value['id'] ) );
 							clean_post_cache( (int) $value['id'] );
 							break;
+						case 'resetCopyRefresh':
+							delete_option( 'brodfest_copy_14dec' );
+							break;
 						case 'resetInviteRefresh':
 							delete_option( 'brodfest_invite_v601' );
 							break;

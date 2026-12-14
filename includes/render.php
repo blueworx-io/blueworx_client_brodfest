@@ -230,6 +230,19 @@ function brodfest_text( $text ) {
 }
 
 /**
+ * A card's words, escaped, with anything between double stars made bold: an
+ * editor writes **Cala Jondal.** to open a card with a bold name (Mark, 14 Dec
+ * 2026). The text is escaped first, so the only tags that can come out are the
+ * <strong> ones made here.
+ *
+ * @param string $text Plain text.
+ * @return string HTML.
+ */
+function brodfest_card_text( $text ) {
+	return (string) preg_replace( '/\*\*(.+?)\*\*/su', '<strong>$1</strong>', brodfest_text( $text ) );
+}
+
+/**
  * A card's name, escaped. The heading font has no Ū, so that one letter is
  * wrapped for type.css to draw from the font's own U and macron; the letter
  * itself stays in the text, hidden from sight.

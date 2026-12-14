@@ -17,8 +17,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  * The event itself: what Add to Calendar and the home page show.
  *
  * It runs 7pm to 4am Ibiza time, which is 6pm to 3am in the UK (client, 9 Nov
- * 2026). On the Save the Date its note is the copy document's line about the
- * invitation.
+ * 2026). Its note is the Celebration page's sentence about the party, on both
+ * sites.
  *
  * @return array{title: string, date: string, time: string, timezone: string, end: string, location: string, description: string}
  */
@@ -32,7 +32,7 @@ function brodfest_event() {
 			'timezone'    => 'Europe/Madrid',
 			'end'         => '2027-06-06 04:00',
 			'location'    => 'Ibiza',
-			'description' => brodfest_is_invite() ? __( 'Full invitation and information coming soon.', 'blueworx-client-brodfest' ) : 'To celebrate Peter’s birthday in 2027, Brodfest arrives at Can Sakhara, his home on the iconic island of Ibiza. (7pm to 4am CEST)',
+			'description' => 'To celebrate Peter’s birthday in 2027, Brodfest arrives at Can Sakhara, his home on the iconic island of Ibiza. (7pm to 4am CEST)',
 		)
 	);
 }
