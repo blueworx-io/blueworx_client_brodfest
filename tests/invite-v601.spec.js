@@ -18,7 +18,8 @@ import { loginAsAdmin, skipIntro } from './helpers/wp.js';
 const FOOTER_TOP = {
   '/': [1022.95, 3],
   '/celebration/': [1102.6, 6],
-  '/can-sakhara-story/': [1748.26, 6],
+  // Mark's 14 Dec villa photo, about 1300 wide in his design, is 13.3 shorter than V6.01's.
+  '/can-sakhara-story/': [1735, 6],
   '/information/': [5536.5, 14],
   '/enquiries/': [604.75, 3],
 };
@@ -57,8 +58,9 @@ test.describe('Invite at 1440', () => {
 
     await page.goto('/can-sakhara-story/?brodfest-site=invite');
     const villa = await page.locator('.bf-feature').boundingBox();
-    expect(villa.width).toBeCloseTo(880.6, 0);
-    expect(villa.height).toBeCloseTo(460.1, 0);
+    // Mark's 14 Dec photo (1200 by 550), about 1300 wide in his design.
+    expect(villa.width).toBeCloseTo(975, 0);
+    expect(villa.height).toBeCloseTo(446.9, 0);
     await expect(page.locator('.bf-feature img')).toHaveAttribute('alt', /Can Sakhara/);
     // Three paragraphs, set in the story's tighter lines (35 at 1440).
     await expect(page.locator('.bf-text--story .bf-body')).toHaveCount(3);
@@ -76,8 +78,9 @@ test.describe('Invite at 1440', () => {
       '.bf-text--story .bf-body:nth-of-type(1)': [292.5, 663.125, 855, 140],
       '.bf-text--story .bf-body:nth-of-type(2)': [292.5, 838.125, 855, 140],
       '.bf-text--story .bf-body:nth-of-type(3)': [292.5, 1013.125, 855, 70],
-      '.bf-feature': [279.7, 1240.125, 880.6, 460.14],
-      '.bf-footer__mountain': [676.5, 1860.76, 87, 52.5],
+      // Mark's 14 Dec photo: 1300 wide in his design, so 975 at 1440.
+      '.bf-feature': [232.5, 1240.125, 975, 446.875],
+      '.bf-footer__mountain': [676.5, 1847.5, 87, 52.5],
     };
     const off = await page.evaluate((design) => {
       const top = document.querySelector('header.bf-header').getBoundingClientRect().top;
