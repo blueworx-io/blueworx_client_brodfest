@@ -54,6 +54,7 @@ function initMenu(header) {
 		toggle.setAttribute('aria-expanded', String(open));
 		if (open) {
 			menu.hidden = false;
+			menu.scrollTop = 0;
 			// Let the hidden → shown change land before the transition runs.
 			requestAnimationFrame(() => document.body.classList.add('is-menu-open'));
 			menu.querySelector('a')?.focus({ preventScroll: true });

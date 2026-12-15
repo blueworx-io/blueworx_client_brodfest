@@ -98,5 +98,11 @@ for (const site of ['save-the-date', 'invite']) {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.wheel(0, 2000);
     await expect(last).toBeInViewport({ ratio: 1 });
+
+    // Opened again, it starts at the top.
+    await page.locator('[data-bf-menu-toggle]').click();
+    await expect(menu).toBeHidden();
+    await page.locator('[data-bf-menu-toggle]').click();
+    await expect.poll(() => menu.evaluate((el) => el.scrollTop)).toBe(0);
   });
 }
