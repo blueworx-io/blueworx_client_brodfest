@@ -81,3 +81,28 @@ test('the Save the Date keeps its own three-page menu', async ({ page }) => {
   const items = await page.locator('.bf-menu__items a').allTextContents();
   expect(items.map((t) => t.trim())).toEqual(['CELEBRATION', 'INFORMATION', 'ENQUIRIES']);
 });
+
+// A phone on its side is shorter than the menu, and the page behind is held
+// still, so the menu itself has to scroll (found on the live site, 15 Dec).
+for (const site of ['save-the-date', 'invite']) {
+  test(`every menu item can be reached on a phone held sideways (${site})`, async ({ page }) => {
+    await loginQuietly(page);
+    await page.setViewportSize({ width: 750, height: 342 });
+    await page.goto(`/?brodfest-site=${site}`);
+    await page.locator('[data-bf-menu-toggle]').click();
+
+    const menu = page.locator('.bf-menu');
+    const last = menu.locator('.bf-menu__items a').last();
+    await expect(last).toBeVisible();
+    const box = await menu.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 2000);
+    await expect(last).toBeInViewport({ ratio: 1 });
+
+    // Opened again, it starts at the top.
+    await page.locator('[data-bf-menu-toggle]').click();
+    await expect(menu).toBeHidden();
+    await page.locator('[data-bf-menu-toggle]').click();
+    await expect.poll(() => menu.evaluate((el) => el.scrollTop)).toBe(0);
+  });
+}
