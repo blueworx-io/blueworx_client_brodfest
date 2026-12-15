@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A photo or video changed in an update shows straight away, instead of the old one a browser had kept.
 - Every Ibiza Hot List photo has words for screen readers (the venue's name and what the photo shows). They were all marked as decoration with none.
 
 ## [0.21.3] - 2026-12-11

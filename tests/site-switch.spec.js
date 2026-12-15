@@ -678,6 +678,18 @@ test('a site with the pages as they were gets Mark\'s 14 Dec words, and a senten
     await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: BEFORE_14DEC('celebrate') });
     await page.request.get('/');
     expect((await admin.held('Celebration')).content.raw, 'done once').toBe(BEFORE_14DEC('celebrate'));
+
+    // A photo someone put in themselves is not given the words for ours.
+    const ownPhoto = BEFORE_14DEC('recommendations').replace(/("name":"Lavanda".*?"image":")[^"]*/, '$1https://example.com/own.jpg');
+    expect(ownPhoto).toContain('own.jpg');
+    await admin.act('setPost', { id: hotList.id, title: hotList.title.raw, content: ownPhoto });
+    await admin.act('resetCopyRefresh');
+    await page.request.get('/');
+    const hotListAfter = (await admin.held('Ibiza Hot List')).content.raw;
+    expect(hotListAfter, 'the refresh ran').toContain('A welcoming, vibey spot');
+    const venue = hotListAfter.match(/\{"name":"Lavanda"[^}]*\}/)[0];
+    expect(venue).toContain('own.jpg');
+    expect(venue).toContain('"imageDecorative":true');
   } finally {
     await admin.act('setPost', { id: celebrate.id, title: celebrate.title.raw, content: freshCelebrate });
     await admin.act('setPost', { id: story.id, title: story.title.raw, content: freshStory });

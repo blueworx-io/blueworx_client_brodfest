@@ -79,9 +79,9 @@ function brodfest_copy_edit_value( $value, $edits, $alts ) {
 	}
 
 	// A venue whose photo was left marked as decoration, with no words, is given
-	// its description. One an editor described, or chose to keep decorative by
-	// adding words, is theirs.
-	if ( isset( $value['name'], $value['imageDecorative'] ) && true === $value['imageDecorative'] && '' === ( $value['imageAlt'] ?? '' ) && isset( $alts[ $value['name'] ] ) && '' !== (string) ( $value['image'] ?? '' ) ) {
+	// its description. One an editor described, chose to keep decorative by
+	// adding words, or put a photo of their own in, is theirs.
+	if ( isset( $value['name'], $value['imageDecorative'] ) && true === $value['imageDecorative'] && '' === ( $value['imageAlt'] ?? '' ) && isset( $alts[ $value['name'] ] ) && 0 === strpos( (string) ( $value['image'] ?? '' ), BRODFEST_PLUGIN_IMAGE ) && empty( $value['imageId'] ) ) {
 		$value['imageAlt']        = $alts[ $value['name'] ];
 		$value['imageDecorative'] = false;
 	}

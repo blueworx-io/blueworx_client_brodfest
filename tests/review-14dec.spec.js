@@ -21,6 +21,14 @@ test('the Can Sakhara Story is in Mark\'s words', async ({ page }) => {
   expect(text).toContain('Welcome to Can Sakhara, Peter’s home in Ibiza. Unique, yet true to its architectural roots. Completely comfortable in its own unorthodox skin. Can Sakhara is Balearic rock ’n roll... with a fine art soul.');
 });
 
+// Browsers keep photos for a year, so a changed one needs a new address.
+test('Mark\'s new photos replace the ones a browser has kept', async ({ page }) => {
+  for (const [path, selector] of [['/celebration/', '.bf-strip img'], ['/can-sakhara-story/', '.bf-feature img']]) {
+    await page.goto(`${path}?brodfest-site=invite`);
+    await expect(page.locator(selector).first()).toHaveAttribute('src', /\.jpg\?ver=\d+\.\d+\.\d+$/);
+  }
+});
+
 test.describe('the Ibiza Hot List', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/ibiza-hot-list/?brodfest-site=invite');

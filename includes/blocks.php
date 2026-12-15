@@ -227,7 +227,9 @@ function brodfest_media_url( $src, $id = 0 ) {
 		// Only ever a file inside the plugin: no climbing out of it.
 		$path = ltrim( substr( $src, strlen( BRODFEST_PLUGIN_IMAGE ) ), '/' );
 
-		return false !== strpos( $path, '..' ) ? '' : BRODFEST_URL . $path;
+		// With the version, so a browser that kept a file does not go on showing
+		// it after a release has changed it.
+		return false !== strpos( $path, '..' ) ? '' : add_query_arg( 'ver', BRODFEST_VERSION, BRODFEST_URL . $path );
 	}
 
 	return $src;
