@@ -41,17 +41,18 @@
 }
 
 .bf-banner img,
+.bf-feature img,
 .bf-card__image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* Mark's V6.01 villa photo is 1760 by 920; below desktop it is as wide as
-   the text above it (575 on the 767 layout). */
+/* Mark's villa photo of 14 Dec 2026 is 1200 by 550; below desktop it is as
+   wide as the text above it (575 on the 767 layout). */
 .bf-feature {
   margin: calc(158 * var(--u)) var(--bf-text-gutter) 0;
-  aspect-ratio: 1760 / 920;
+  aspect-ratio: 1200 / 550;
 }
 
 /* Where the photo ends part way through a pixel, the stand-in colour behind it
@@ -97,11 +98,10 @@ main:has(> .bf-feature:last-child) {
 }
 
 @media (min-width: 1024px) {
-  /* Mark's V6.01 villa photo: 880.6 by 460.1 at 1440, 157 below the text. */
+  /* Mark's villa photo, about 1300 wide in his design (14 Dec 2026): 975 by
+     446.9 at 1440, 157 below the text. */
   .bf-feature {
-    width: min(calc(1174 * var(--u)), var(--bf-column));
-    height: calc(613.5 * var(--u));
-    aspect-ratio: auto;
+    width: min(calc(1300 * var(--u)), var(--bf-column));
     margin: calc(210 * var(--u)) auto 0;
   }
 

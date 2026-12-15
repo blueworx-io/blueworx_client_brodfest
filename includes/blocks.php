@@ -227,7 +227,9 @@ function brodfest_media_url( $src, $id = 0 ) {
 		// Only ever a file inside the plugin: no climbing out of it.
 		$path = ltrim( substr( $src, strlen( BRODFEST_PLUGIN_IMAGE ) ), '/' );
 
-		return false !== strpos( $path, '..' ) ? '' : BRODFEST_URL . $path;
+		// With the version, so a browser that kept a file does not go on showing
+		// it after a release has changed it.
+		return false !== strpos( $path, '..' ) ? '' : add_query_arg( 'ver', BRODFEST_VERSION, BRODFEST_URL . $path );
 	}
 
 	return $src;
@@ -315,7 +317,7 @@ function brodfest_print_cards( $cards, $args = array() ) {
 						<?php endif; ?>
 					</div>
 					<h<?php echo (int) $level; ?> class="bf-card__name"><?php echo brodfest_card_name( $name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by brodfest_card_name(). ?></h<?php echo (int) $level; ?>>
-					<p class="bf-card__text"><?php echo brodfest_text( (string) ( $card['text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by brodfest_text(). ?></p>
+					<p class="bf-card__text"><?php echo brodfest_card_text( (string) ( $card['text'] ?? '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped by brodfest_card_text(). ?></p>
 					<?php if ( '' !== trim( (string) ( $card['url'] ?? '' ) ) ) : ?>
 						<a class="bf-button bf-button--card" href="<?php echo esc_url( (string) $card['url'] ); ?>">
 							<?php echo esc_html( $book ); ?>

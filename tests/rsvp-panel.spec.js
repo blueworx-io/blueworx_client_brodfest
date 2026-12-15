@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { skipIntro } from './helpers/wp.js';
-import { fillInvitee, comingAlone } from './helpers/rsvp.js';
+import { fillInvitee, attendingRadio, comingAlone } from './helpers/rsvp.js';
 
 // RSVP lowers over the page the guest is on and goes back up when they close
 // it or have replied, rather than opening a page of its own and closing to
@@ -93,6 +93,7 @@ test('an incomplete reply is refused in the panel', async ({ page }) => {
   await open(page);
   await panel(page).locator('[data-bf-rsvp]').evaluate((form) => form.setAttribute('novalidate', ''));
   await page.locator('#bf-name').fill('No Email');
+  await attendingRadio(panel(page), 'no').check();
   await panel(page).getByRole('button', { name: 'SEND' }).click();
   await expect(panel(page).getByRole('alert')).toContainText('Please fill in every field');
   expect(new URL(page.url()).pathname).toBe('/celebration/');

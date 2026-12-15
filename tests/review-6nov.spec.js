@@ -246,7 +246,7 @@ test('each hotel card shows its photo', async ({ page }) => {
   await page.goto('/information/');
   const photos = await page.locator('.bf-card').evaluateAll((cards) => cards.map((card) => {
     const img = card.querySelector('.bf-card__image img');
-    return [card.querySelector('.bf-card__name').textContent.trim(), img ? img.getAttribute('src').split('/').pop() : null];
+    return [card.querySelector('.bf-card__name').textContent.trim(), img ? img.getAttribute('src').split('/').pop().split('?')[0] : null];
   }));
   expect(photos).toEqual([
     ['BLESS IBIZA', 'bless.jpg'], ['TORRE DEL MAR', 'torre-del-mar.jpg'], ['AMA IBIZA', 'ama.jpg'],

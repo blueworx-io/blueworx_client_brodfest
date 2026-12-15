@@ -244,6 +244,20 @@ add_action(
 							$wpdb->update( $wpdb->posts, array( 'post_title' => $value['title'], 'post_content' => $value['content'] ), array( 'ID' => (int) $value['id'] ) );
 							clean_post_cache( (int) $value['id'] );
 							break;
+						case 'autoUpdates':
+							// What WordPress is told about installing an update by itself.
+							$ask = static function ( $item ) {
+								return array( apply_filters( 'auto_update_plugin', false, $item ), apply_filters( 'auto_update_plugin', true, $item ) );
+							};
+
+							return array(
+								'own'   => $ask( (object) array( 'plugin' => plugin_basename( BRODFEST_FILE ) ) ),
+								'other' => $ask( (object) array( 'plugin' => 'akismet/akismet.php' ) ),
+								'theme' => $ask( (object) array( 'theme' => 'twentytwentyfive' ) ),
+							);
+						case 'resetCopyRefresh':
+							delete_option( 'brodfest_copy_14dec' );
+							break;
 						case 'resetInviteRefresh':
 							delete_option( 'brodfest_invite_v601' );
 							break;

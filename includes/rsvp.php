@@ -73,12 +73,20 @@ function brodfest_rsvp_person( $source, $prefix ) {
 
 /**
  * Whether every one of a person's answers is filled in (Mark, 12 Nov 2026).
+ * What they can eat is only asked of someone coming (Mark, 15 Dec 2026).
  *
  * @param array<string, string> $person From brodfest_rsvp_person().
+ * @param bool                  $coming Whether they are coming.
  * @return bool
  */
-function brodfest_rsvp_person_complete( $person ) {
-	foreach ( array( 'name', 'phone', 'email', 'dietary', 'allergies' ) as $key ) {
+function brodfest_rsvp_person_complete( $person, $coming = true ) {
+	$needed = array( 'name', 'phone', 'email' );
+
+	if ( $coming ) {
+		array_push( $needed, 'dietary', 'allergies' );
+	}
+
+	foreach ( $needed as $key ) {
 		if ( '' === $person[ $key ] ) {
 			return false;
 		}
@@ -110,7 +118,7 @@ function brodfest_rsvp_from_post( $source ) {
 		'accessibility' => $coming && ! empty( $source['accessibility'] ),
 	);
 
-	if ( '' === $attending || ! brodfest_rsvp_person_complete( $reply['person'] ) ) {
+	if ( '' === $attending || ! brodfest_rsvp_person_complete( $reply['person'], $coming ) ) {
 		return null;
 	}
 

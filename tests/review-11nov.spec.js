@@ -41,9 +41,10 @@ test('the accessibility tick sits closer to the fields above it', async ({ page 
   await attendingRadio(page, 'yes').check();
   await page.locator('input[name="with_guest"][value="yes"]').check();
   const gap = await page.evaluate(() => document.querySelector('.bf-check').getBoundingClientRect().top - document.querySelector('#bf-guest_allergies').getBoundingClientRect().bottom);
-  // Was 74 on screen (Figma's 99 at three-quarters).
-  expect(gap).toBeGreaterThan(40);
-  expect(gap).toBeLessThan(56);
+  // Was 74 on screen (Figma's 99 at three-quarters), then 50 until the whole
+  // form came down in size (Mark, 15 Dec 2026).
+  expect(gap).toBeGreaterThan(16);
+  expect(gap).toBeLessThan(30);
 });
 
 // Mark's lower-case pass (Pastel, 12 Nov 2026).

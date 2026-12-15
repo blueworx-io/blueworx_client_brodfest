@@ -17,6 +17,14 @@
   overflow: hidden;
 }
 
+/* Mark's phone video for the Invite is 1080 by 1350 (14 Dec 2026), so the box
+   is as tall as it and none of it is cut off. */
+@media (max-width: 767.98px) {
+  .brodfest-site-invite .bf-hero {
+    height: calc(958.75 * var(--u));
+  }
+}
+
 .bf-hero:has(.bf-hero__placeholder) {
   background: var(--bf-ph-std);
 }

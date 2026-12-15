@@ -99,6 +99,11 @@
   letter-spacing: var(--track-body);
 }
 
+/* A venue's bold opening words, as in "**Cala Jondal.** One of...". */
+.bf-card__text strong {
+  font-weight: 700;
+}
+
 .bf-card .bf-button--card {
   margin-top: calc(31 * var(--u));
 }
