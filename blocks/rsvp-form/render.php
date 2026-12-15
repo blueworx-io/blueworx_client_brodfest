@@ -46,7 +46,7 @@ $brodfest_status = isset( $_GET['rsvp'] ) ? sanitize_key( wp_unslash( $_GET['rsv
 				<label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
 			</p>
 
-			<?php brodfest_print_rsvp_person_fields( '' ); ?>
+			<?php brodfest_print_rsvp_person_fields( '', 'contact' ); ?>
 
 			<fieldset class="bf-radios">
 				<legend><?php echo esc_html( brodfest_attr( $attributes, 'attendingQuestion', __( 'Will you be attending?', 'blueworx-client-brodfest' ) ) ); ?></legend>
@@ -55,6 +55,8 @@ $brodfest_status = isset( $_GET['rsvp'] ) ? sanitize_key( wp_unslash( $_GET['rsv
 			</fieldset>
 
 			<?php // Each piece shown only to someone coming is marked on its own, not wrapped, so the form keeps the design's layout. ?>
+			<?php brodfest_print_rsvp_person_fields( '', 'food' ); ?>
+
 			<fieldset class="bf-radios" data-bf-attending>
 				<legend><?php echo esc_html( brodfest_attr( $attributes, 'partnerQuestion', __( 'Will you attend with a partner?', 'blueworx-client-brodfest' ) ) ); ?></legend>
 				<label><input type="radio" name="with_guest" value="yes" data-bf-guest-toggle /> <?php esc_html_e( 'Yes', 'blueworx-client-brodfest' ); ?></label>

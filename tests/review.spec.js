@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { fillInvitee, comingAlone } from './helpers/rsvp.js';
+import { fillInvitee, attendingRadio, comingAlone } from './helpers/rsvp.js';
 import { loginAsAdmin, skipIntro } from './helpers/wp.js';
 
 // Mark's review of the Save the Date site (Pastel, 5 Nov 2026) and the copy
@@ -178,6 +178,8 @@ test.describe('RSVP', () => {
     for (const width of [1920, 767]) {
       await page.setViewportSize({ width, height: 1080 });
       await page.goto('/rsvp/');
+      // The dietary choice shows to someone coming.
+      await attendingRadio(page, 'yes').check();
       for (const [selector, from, to] of [['#bf-phone_prefix', 0, 1], ['#bf-dietary', 0.15, 0.8]]) {
         const field = page.locator(selector);
         await field.scrollIntoViewIfNeeded();

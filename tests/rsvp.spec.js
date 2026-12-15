@@ -42,12 +42,75 @@ test('the partner question and accessibility tick show only once attending is Ye
   await expect(page.locator('#bf-guest_name')).toBeHidden();
 });
 
+// Mark's order (Pastel #21, 15 Dec 2026): the question comes straight after the
+// email. No goes straight to SEND; Yes shows dietary and allergies, then the
+// partner question.
+test('the form asks who, then whether they are coming, then the rest', async ({ page }) => {
+  await page.goto('/rsvp/');
+  const send = page.getByRole('button', { name: 'SEND' });
+  const below = async (...selectors) => {
+    const tops = await Promise.all(selectors.map(async (s) => (await page.locator(s).first().boundingBox()).y));
+    expect(tops, selectors.join(' > ')).toEqual([...tops].sort((a, b) => a - b));
+  };
+  const question = 'input[name="attending"]';
+
+  // Until the question is answered there is nothing to send.
+  await expect(page.locator('#bf-dietary')).toBeHidden();
+  await expect(page.locator('#bf-allergies')).toBeHidden();
+  await expect(send).toBeDisabled();
+  await below('#bf-name', '#bf-phone', '#bf-email', question, '.bf-button--send');
+
+  await attendingRadio(page, 'yes').check();
+  await expect(send).toBeEnabled();
+  await below('#bf-email', question, '#bf-dietary', '#bf-allergies', 'input[name="with_guest"]', '.bf-check', '.bf-button--send');
+
+  await attendingRadio(page, 'no').check();
+  await expect(page.locator('#bf-dietary')).toBeHidden();
+  await expect(page.locator('#bf-allergies')).toBeHidden();
+  await expect(send).toBeEnabled();
+  // Hidden fields are not sent, nor do they stop the form being sent.
+  await expect(page.locator('#bf-dietary')).toBeDisabled();
+});
+
+// On a laptop SEND fell below the fold (Mark, Pastel #20, 15 Dec 2026).
+for (const [width, height] of [[1440, 789], [1366, 650], [1280, 665]]) {
+  test(`SEND is on the screen at ${width} by ${height}, before an answer and for a No`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/rsvp/');
+    const send = page.getByRole('button', { name: 'SEND' });
+    await expect(send).toBeInViewport({ ratio: 1 });
+    await attendingRadio(page, 'no').check();
+    await expect(send).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test('someone coming alone sees the whole form on a 1440 laptop, at about two thirds of its old size', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 789 });
+  await page.goto('/rsvp/');
+  await attendingRadio(page, 'yes').check();
+  await partnerRadio(page, 'no').check();
+  await expect(page.getByRole('button', { name: 'SEND' })).toBeInViewport({ ratio: 1 });
+  // It was 599 wide with boxes 68 tall.
+  const box = await page.locator('.bf-field').first().boundingBox();
+  expect(box.width).toBeGreaterThan(599 * 0.6);
+  expect(box.width).toBeLessThan(599 * 0.7);
+  expect(box.height).toBeLessThan(68 * 0.7);
+  // Still big enough to read and to press.
+  expect(box.height).toBeGreaterThanOrEqual(40);
+  for (const s of ['#bf-name', '.bf-radios legend', '.bf-form__note']) {
+    expect(await page.locator(s).first().evaluate((el) => parseFloat(getComputedStyle(el).fontSize)), s).toBeGreaterThanOrEqual(13);
+  }
+});
+
 test('every field must be filled in, the partner’s too when they come', async ({ page }) => {
   await page.goto('/rsvp/');
-  for (const id of ['#bf-name', '#bf-phone', '#bf-email', '#bf-dietary', '#bf-allergies']) {
+  for (const id of ['#bf-name', '#bf-phone', '#bf-email']) {
     await expect(page.locator(id), id).toHaveAttribute('required', '');
   }
   await attendingRadio(page, 'yes').check();
+  for (const id of ['#bf-dietary', '#bf-allergies']) {
+    await expect(page.locator(id), id).toHaveJSProperty('required', true);
+  }
   await expect(partnerRadio(page, 'yes')).toHaveJSProperty('required', true);
   await partnerRadio(page, 'yes').check();
   for (const id of ['#bf-guest_name', '#bf-guest_phone', '#bf-guest_email', '#bf-guest_dietary', '#bf-guest_allergies']) {
@@ -60,6 +123,16 @@ test('an incomplete RSVP is refused with a message', async ({ page }) => {
   // Skip the browser's own checks to prove the server refuses it too.
   await page.locator('[data-bf-rsvp]').evaluate((form) => form.setAttribute('novalidate', ''));
   await page.locator('#bf-name').fill('No Email');
+  await attendingRadio(page, 'no').check();
+  await page.getByRole('button', { name: 'SEND' }).click();
+  await expect(page.getByRole('alert')).toContainText('Please fill in every field');
+});
+
+test('someone coming who leaves out their allergies is refused by the server', async ({ page }) => {
+  await page.goto('/rsvp/');
+  await page.locator('[data-bf-rsvp]').evaluate((form) => form.setAttribute('novalidate', ''));
+  await fillInvitee(page, { name: `No Allergies ${Date.now()}`, email: 'noallergies@example.com', allergies: '' });
+  await comingAlone(page);
   await page.getByRole('button', { name: 'SEND' }).click();
   await expect(page.getByRole('alert')).toContainText('Please fill in every field');
 });
@@ -114,8 +187,7 @@ const GUESTS = '/wp-admin/users.php?role=brodfest_guest&orderby=registered&order
 
 async function reply(page, { name, email, attending = 'Yes', guest = null }) {
   await page.goto('/rsvp/');
-  await fillInvitee(page, { name, email, dietary: 'vegetarian', allergies: 'Peanuts' });
-  await attendingRadio(page, attending.toLowerCase()).check();
+  await fillInvitee(page, { name, email, attending: attending.toLowerCase(), dietary: 'vegetarian', allergies: 'Peanuts' });
   if ('Yes' === attending) {
     await partnerRadio(page, guest ? 'yes' : 'no').check();
     if (guest) {

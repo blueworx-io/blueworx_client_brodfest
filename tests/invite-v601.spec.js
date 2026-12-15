@@ -351,17 +351,30 @@ test.describe('Figma review, 9 Dec', () => {
     expect(await page.locator('.bf-feature').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   });
 
-  // Luke, 10 Dec 2026: the Save the Date video stands in until Mark sends the
-  // Invite's own.
-  test('the Invite\'s home shows the Save the Date video until its own is in', async ({ page }) => {
+  // Mark's own videos for the Invite (Pastel #3, 14 Dec 2026).
+  test('the Invite\'s home shows Mark\'s Invite videos, and the phone\'s is not cropped', async ({ page }) => {
     await page.goto('/?brodfest-site=invite');
     await expect(page.locator('.bf-hero__placeholder')).toHaveCount(0);
     const sources = page.locator('.bf-hero__video source');
     await expect(sources).toHaveCount(2);
-    await expect(sources.nth(0)).toHaveAttribute('src', /BF_SAVE_THE_DATE_1920X840/);
+    await expect(sources.nth(0)).toHaveAttribute('src', /BF_INVITE_VIDEO_1920X840/);
     await expect(sources.nth(0)).toHaveAttribute('media', '(min-width: 768px)');
-    await expect(sources.nth(1)).toHaveAttribute('src', /BF_SAVE_THE_DATE_1080X1080/);
-    expect((await page.request.get(await sources.nth(0).getAttribute('src'))).status()).toBe(200);
+    await expect(sources.nth(1)).toHaveAttribute('src', /BF_INVITE_VIDEO_1080X1350/);
+    for (const source of await sources.all()) {
+      const file = await page.request.head(await source.getAttribute('src'));
+      expect(file.status()).toBe(200);
+      // Mark's files are about 70 MB each; what ships is made smaller.
+      expect(Number(file.headers()['content-length'])).toBeLessThan(25 * 1024 * 1024);
+    }
+
+    await page.setViewportSize({ width: 767, height: 1080 });
+    const box = await page.locator('.bf-hero').boundingBox();
+    expect(box.height / box.width).toBeCloseTo(1350 / 1080, 2);
+    // The Save the Date's phone video is square, and stays so.
+    await page.goto('/?brodfest-site=save-the-date');
+    await expect(page.locator('.bf-hero__video source').nth(1)).toHaveAttribute('src', /BF_SAVE_THE_DATE_1080X1080/);
+    const std = await page.locator('.bf-hero').boundingBox();
+    expect(std.height / std.width).toBeCloseTo(1, 2);
   });
 });
 

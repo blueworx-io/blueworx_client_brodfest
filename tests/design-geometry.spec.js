@@ -273,8 +273,10 @@ test.describe('RSVP form details at 1920', () => {
     });
     expect(arrow.clip).toContain('polygon');
     expect(arrow.border).toBe('0px');
-    // Figma's 29 by 16, at the desktop's three-quarter size.
-    expect([arrow.w, arrow.h]).toEqual(['21.75px', '12px']);
+    // Figma's 29 by 16, at the desktop's three-quarter size and the form's
+    // own 65% of that (Mark, 15 Dec 2026).
+    expect(parseFloat(arrow.w)).toBeCloseTo(29 * 0.75 * 0.65, 1);
+    expect(parseFloat(arrow.h)).toBeCloseTo(16 * 0.75 * 0.65, 1);
     expect(arrow.bg).toBe('rgb(209, 149, 78)');
   });
 

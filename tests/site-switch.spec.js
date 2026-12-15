@@ -687,13 +687,13 @@ test('a site with the pages as they were gets Mark\'s 14 Dec words, and a senten
   }
 });
 
-// Luke, 14 Dec 2026: swapping in the Invite's own video must need no code.
-test('the Invite\'s own video, once added to the home page\'s video section, replaces the Save the Date\'s', async ({ page }) => {
+// Luke, 14 Dec 2026: swapping in another video must need no code.
+test('a video added to the Invite\'s home page video section replaces the ones that ship', async ({ page }) => {
   const admin = await adminFor(page);
   const home = await admin.held('Home');
   const fresh = home.content.raw;
   expect(fresh).toContain('wp:brodfest/hero-video');
-  expect(fresh, 'no video of its own yet').toMatch(/<!-- wp:brodfest\/hero-video \/-->/);
+  expect(fresh, 'no video chosen on the page yet').toMatch(/<!-- wp:brodfest\/hero-video \/-->/);
 
   try {
     const own = fresh.replace(

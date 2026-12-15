@@ -131,14 +131,16 @@ someone rewrote, and every other word, is left alone.
 A venue card's words can hold **double stars** round words to make them bold
 (`brodfest_card_text()`); nothing else in them is markup.
 
-**The Invite's own home video.** Until a video is set on the Invite's home page, it
-plays the Save the Date video (`brodfest_hero_videos()`). Mark's Invite videos (14 Dec
-2026: `BF_INVITE_VIDEO_1920X840_V4.04.mp4` wide, `BF_INVITE_VIDEO_1080X1350_V1.01.mp4`
-for phones) are about 70 MB each, too big to ship in the plugin, so they go in the
-Media Library. To swap them in, with no code: upload both, edit the Invite's Home page,
-open its Home video section and add the wide one with `(min-width: 768px)` under
-"Shown when the screen is", then the phone one with that box empty. (Or choose one
-video for every screen under Brodfest › Site.)
+**The Invite's home video.** Mark's two videos (14 Dec 2026) ship in `assets/video/`,
+wide from 768 up and 1080 by 1350 on phones (`brodfest_shipped_videos()`). His files
+are about 70 MB each; the ones here are the same videos at 2 Mbps, about 20 MB, with
+the index at the front so they start before they have all arrived. To change one with
+no code, upload it to the Media Library, edit the Invite's Home page, open its Home
+video section and add the wide one with `(min-width: 768px)` under "Shown when the
+screen is", then the phone one with that box empty.
+
+**The RSVP form's size.** From 1024 up the form sets its own `--u`, 65% of the page's
+(Mark, 15 Dec 2026), with its words held at 13 and 14 pixels.
 
 ## Styles
 
