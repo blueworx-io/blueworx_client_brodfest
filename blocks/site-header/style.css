@@ -132,6 +132,7 @@ body.admin-bar .bf-header {
      sideways. The page behind is held still, so nothing else could reach it. */
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding-bottom: calc(40 * var(--u));
   background: color-mix(in srgb, var(--bf-bg) 80%, transparent);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
@@ -158,7 +159,7 @@ body.admin-bar .bf-menu {
   list-style: none;
   width: max-content;
   margin: calc(99 * var(--u)) 0 0 var(--bf-gutter);
-  padding: 0 0 calc(40 * var(--u));
+  padding: 0;
 }
 
 .bf-menu__items li + li {
