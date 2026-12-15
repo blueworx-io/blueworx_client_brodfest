@@ -5,6 +5,12 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.1] - 2026-12-15
+
+### Fixed
+
+- On a phone held sideways, the menu scrolls, so every page in it can be reached. Only the first could be before.
+
 ## [0.22.0] - 2026-12-15
 
 ### Changed
