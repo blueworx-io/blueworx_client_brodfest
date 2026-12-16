@@ -103,7 +103,7 @@ function brodfest_settings_screen() {
 					array(
 						'id'     => 'videos',
 						'title'  => __( 'Home page videos', 'blueworx-client-brodfest' ),
-						'note'   => __( 'Shown 1920 × 840 on desktop. On mobile, square on the Save the Date and 1080 × 1350 on the Invite. Plays once with sound when a visitor first arrives, then offers a replay button.', 'blueworx-client-brodfest' ),
+						'note'   => __( 'Shown 1920 × 840 on desktop. Square on mobile. Plays once with sound when a visitor first arrives, then offers a replay button.', 'blueworx-client-brodfest' ),
 						'fields' => array(
 							array(
 								'id'    => 'video_std',

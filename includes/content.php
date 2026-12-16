@@ -49,16 +49,16 @@ function brodfest_hero_video() {
 
 /**
  * A site's home video as the plugin ships it: wide from tablets up (Luke, 6 Nov
- * 2026); on phones square for the Save the Date and 1080 by 1350 for the Invite
- * (Mark, 14 Dec 2026). Mark's Invite files are about 70 MB each, so the ones
- * here are the same videos made smaller.
+ * 2026); and square on phones (Mark's square one for the Invite, 16 Dec
+ * 2026). Mark's Invite files are about 65 MB each, so the ones here are the same
+ * videos made smaller.
  *
  * @param string $site Which site.
  * @return array<int, array{src: string, media: string}>
  */
 function brodfest_shipped_videos( $site = BRODFEST_SITE_STD ) {
 	$files = BRODFEST_SITE_INVITE === $site
-		? array( 'BF_INVITE_VIDEO_1920X840_V4.04', 'BF_INVITE_VIDEO_1080X1350_V1.01' )
+		? array( 'BF_INVITE_VIDEO_1920X840_V4.04', 'BF_INVITE_VIDEO_1080X1080_V1.01' )
 		: array( 'BF_SAVE_THE_DATE_1920X840_V3.01', 'BF_SAVE_THE_DATE_1080X1080_V3.01' );
 
 	return array(

@@ -5,6 +5,19 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0] - 2026-12-16
+
+### Changed
+
+- The Invite's home plays Mark's new square video on phones, with the right words ("Your voyage of discovery begins"). The video box on phones is square again, as in the signed-off design.
+- RSVP no longer repeats "RSVP" above the form, and the form moves up into its place, on every screen.
+- On a phone, the gap above SEND is half what it was, and the field you are on moves to the middle of the screen.
+
+### Fixed
+
+- On a phone, tapping into the RSVP form no longer zooms the page in.
+- On an iPhone, a line of the page no longer shows along the bottom of the Enter screen.
+
 ## [0.22.1] - 2026-12-15
 
 ### Fixed

@@ -21,7 +21,8 @@ require_once __DIR__ . '/fields.php';
 $brodfest_status = isset( $_GET['rsvp'] ) ? sanitize_key( wp_unslash( $_GET['rsvp'] ) ) : '';
 ?>
 <div class="bf-rsvp">
-	<h1 class="bf-title"><?php echo esc_html( brodfest_attr( $attributes, 'heading', 'RSVP' ) ); ?></h1>
+	<?php // For screen readers only: the header already says RSVP (Luke, 16 Dec 2026). ?>
+	<h1 class="sr-only"><?php echo esc_html( brodfest_attr( $attributes, 'heading', 'RSVP' ) ); ?></h1>
 
 	<?php if ( 'sent' === $brodfest_status ) : ?>
 		<p class="bf-body bf-rsvp__message" role="status"><?php echo esc_html( brodfest_attr( $attributes, 'thanks', __( 'Thank you for your RSVP', 'blueworx-client-brodfest' ) ) ); ?></p>

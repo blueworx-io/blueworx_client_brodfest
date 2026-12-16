@@ -244,7 +244,7 @@ test.describe('RSVP', () => {
     expect(style.font).toMatch(/aller|Lato/);
   });
 
-  test('a sent reply keeps the RSVP title, thanks the guest and offers Close', async ({ page }) => {
+  test('a sent reply thanks the guest and offers Close', async ({ page }) => {
     await page.goto('/rsvp/');
     await fillInvitee(page, { name: `Thanks Test ${Date.now()}`, email: 'thanks@example.com', dietary: 'dairy-free' });
     await comingAlone(page);

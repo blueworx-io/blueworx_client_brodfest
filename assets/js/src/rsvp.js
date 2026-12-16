@@ -1,3 +1,5 @@
+import { centreFields, holdZoom } from './rsvp-phone.js';
+
 // Shows dietary, allergies, the partner question and the accessibility tick only
 // to someone who says they are coming (Mark, 12 Nov and 15 Dec 2026), and the
 // partner's fields only once they say they are bringing one. SEND cannot be
@@ -9,6 +11,10 @@
 
 export function initRsvp(root = document) {
 	const form = root.querySelector('[data-bf-rsvp]');
+	if (form) {
+		holdZoom();
+		centreFields(form);
+	}
 	// Everything asked only of someone coming, but not the partner's fields:
 	// those are [data-bf-guest], which only shows to someone coming anyway.
 	const attending = form ? [...form.querySelectorAll('[data-bf-attending]')] : [];
