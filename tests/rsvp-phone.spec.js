@@ -124,6 +124,22 @@ test.describe('on a phone', () => {
     await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('[data-bf-header]').getBoundingClientRect().top))).toBe(0);
   });
 
+  test('after RSVP closes, scrolling back up the page keeps the header', async ({ page }) => {
+    await skipIntro(page);
+    await page.goto('/information/');
+    await page.locator('[data-bf-header] .bf-pill').tap();
+    await expect(page.locator('body')).toHaveClass(/is-rsvp-open/);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.waitForTimeout(700);
+    // Not a tap: Playwright scrolls the page to the top before one.
+    await page.evaluate(() => document.querySelector('[data-bf-header] .bf-pill').click());
+    await expect(page.locator('.bf-rsvp-panel')).toBeHidden();
+    await page.evaluate(() => window.scrollTo(0, 560));
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.scrollY)).toBe(560);
+    await expect(page.locator('[data-bf-header]')).not.toHaveClass(/is-hidden/);
+  });
+
   test('the header stays at the top on the RSVP page', async ({ page }) => {
     await skipIntro(page);
     await page.goto('/rsvp/');

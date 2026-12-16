@@ -35,7 +35,9 @@ export function initHeader() {
 				// A phone's keyboard scrolls the page behind RSVP (Luke, 16 Dec 2026).
 				const stays = isFormUp() || document.body.matches('.is-menu-open, .is-rsvp-open');
 				// A small dead zone so a trackpad's jitter does not flicker it.
-				if (!stays && Math.abs(y - last) > 6) {
+				if (stays) {
+					last = y;
+				} else if (Math.abs(y - last) > 6) {
 					header.classList.toggle('is-hidden', y > last && y > height);
 					last = y;
 				}
