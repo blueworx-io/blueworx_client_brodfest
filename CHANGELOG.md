@@ -5,6 +5,12 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.1] - 2026-12-16
+
+### Fixed
+
+- On an iPhone, a line of the page no longer shows between the header and the RSVP form, or the header and the menu.
+
 ## [0.23.0] - 2026-12-16
 
 ### Changed

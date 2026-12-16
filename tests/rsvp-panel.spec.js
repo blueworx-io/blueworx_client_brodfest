@@ -121,3 +121,35 @@ test('on the RSVP page itself, CLOSE after sending goes back to the page before,
   await page.getByRole('link', { name: 'CLOSE', exact: true }).click();
   await page.waitForURL('**/celebration/');
 });
+
+// On an iPhone the header and what opens under it met part-way through a pixel,
+// and a line of the page showed between them (Luke, 16 Dec 2026).
+test.describe('nothing of the page shows at the edges on a phone', () => {
+  test.use({ viewport: { width: 393, height: 720 }, screen: { width: 393, height: 720 }, isMobile: true, hasTouch: true });
+
+  // The header reaches a little past its own edge, over what opens under it.
+  const overlaps = (page) => page.evaluate(() => {
+    const header = document.querySelector('[data-bf-header]');
+    return document.elementFromPoint(300, header.getBoundingClientRect().bottom + 2)?.closest('[data-bf-header]') === header;
+  });
+
+  test('with RSVP open the page is hidden, and it is back as RSVP closes', async ({ page }) => {
+    await open(page);
+    expect(await overlaps(page)).toBe(true);
+    await expect(page.locator('main')).toHaveCSS('visibility', 'hidden');
+    await expect(page.locator('.bf-footer')).toHaveCSS('visibility', 'hidden');
+    await pill(page).click();
+    await expect(page.locator('main')).toHaveCSS('visibility', 'visible', { timeout: 300 });
+    await expectClosed(page);
+    expect(await overlaps(page)).toBe(false);
+  });
+
+  test('the header overlaps the menu', async ({ page }) => {
+    await skipIntro(page);
+    await page.goto('/celebration/');
+    expect(await overlaps(page)).toBe(false);
+    await page.locator('[data-bf-menu-toggle]').click();
+    await expect(page.locator('body')).toHaveClass(/is-menu-open/);
+    expect(await overlaps(page)).toBe(true);
+  });
+});
