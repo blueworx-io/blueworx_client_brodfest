@@ -41,6 +41,14 @@ body.admin-bar .bf-rsvp-panel {
   animation: none;
 }
 
+/* Once it is down the page behind is not drawn, so none of it can show at the
+   edges (Luke, 16 Dec 2026). It is back as soon as RSVP starts to close. */
+.is-rsvp-open .bf-main,
+.is-rsvp-open .bf-footer {
+  visibility: hidden;
+  transition: visibility 0s 0.7s;
+}
+
 html.is-rsvp-locked {
   overflow: hidden;
 }

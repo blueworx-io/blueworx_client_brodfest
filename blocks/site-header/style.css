@@ -25,6 +25,18 @@ body.admin-bar .bf-header {
   transform: translateY(-100%);
 }
 
+/* Over the edge of the menu or RSVP while one is open. An iPhone can draw the
+   two edges part-way through a pixel, and the page showed between them (Luke,
+   16 Dec 2026). */
+.is-menu-open .bf-header::after,
+.is-rsvp-open .bf-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(-4 * var(--u));
+  height: calc(8 * var(--u));
+  background: var(--bf-bg);
+}
+
 .bf-header__toggle {
   position: absolute;
   left: var(--bf-gutter);
