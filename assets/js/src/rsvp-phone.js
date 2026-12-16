@@ -1,6 +1,6 @@
 // The RSVP form on a phone (Luke, 16 Dec 2026): tapping into it never zooms the
 // page, and whatever the guest is on sits in the middle of the screen they can
-// see, above the keyboard.
+// see, above the keyboard. The header stays at the top of it throughout.
 
 const PHONE_WIDTH = 767;
 
@@ -28,12 +28,26 @@ function onTurn() {
 	}
 }
 
+// True while the form is up on a phone.
+export const isFormUp = () => held;
+
+// The keyboard can move the screen down the page, which leaves anything fixed to
+// the top out of sight above it. The header, and RSVP under it, go with it.
+function keepHeaderUp() {
+	const down = held ? Math.max(0, Math.round(window.visualViewport?.offsetTop ?? 0)) : 0;
+	document.querySelectorAll('[data-bf-header], .bf-rsvp-panel').forEach((part) => {
+		part.style.translate = down ? `0 ${down}px` : '';
+	});
+}
+
 export function holdZoom() {
 	if (held || !isPhone()) {
 		return;
 	}
 	held = true;
 	hold();
+	window.visualViewport?.addEventListener('scroll', keepHeaderUp);
+	window.visualViewport?.addEventListener('resize', keepHeaderUp);
 	window.matchMedia('(orientation: landscape)').addEventListener('change', onTurn);
 }
 
@@ -42,6 +56,9 @@ export function releaseZoom() {
 		return;
 	}
 	held = false;
+	window.visualViewport?.removeEventListener('scroll', keepHeaderUp);
+	window.visualViewport?.removeEventListener('resize', keepHeaderUp);
+	keepHeaderUp();
 	window.matchMedia('(orientation: landscape)').removeEventListener('change', onTurn);
 	tags().forEach((tag) => tag.setAttribute('content', `width=${PHONE_WIDTH}`));
 }

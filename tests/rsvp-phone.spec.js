@@ -85,4 +85,55 @@ test.describe('on a phone', () => {
     });
     await expect.poll(() => off('#bf-guest_allergies')).toBeLessThan(3);
   });
+
+  // Luke, 16 Dec 2026. An iPhone scrolls the page behind, and moves the screen
+  // down it, to make room for the keyboard.
+  const atTop = (page) => page.evaluate(() => {
+    const header = document.querySelector('[data-bf-header]').getBoundingClientRect();
+    const panel = document.querySelector('.bf-rsvp-panel');
+    const screen = window.visualViewport.offsetTop;
+    return [header.top - screen, (panel?.getBoundingClientRect().top ?? header.bottom) - header.bottom].map((n) => Math.round(n) || 0);
+  });
+  const keyboardMovesScreen = (page, by) => page.evaluate((top) => {
+    Object.defineProperty(window.visualViewport, 'offsetTop', { configurable: true, get: () => top });
+    window.visualViewport.dispatchEvent(new Event('scroll'));
+  }, by);
+
+  test('the header stays at the top while RSVP is open', async ({ page }) => {
+    await skipIntro(page);
+    await page.goto('/information/');
+    await page.locator('[data-bf-header] .bf-pill').tap();
+    await expect(page.locator('body')).toHaveClass(/is-rsvp-open/);
+    await page.waitForTimeout(900);
+
+    for (const y of [300, 600]) {
+      await page.evaluate((to) => window.scrollTo(0, to), y);
+      await page.waitForTimeout(700);
+      expect(await page.evaluate(() => window.scrollY)).toBe(y);
+      expect(await atTop(page)).toEqual([0, 0]);
+    }
+
+    await keyboardMovesScreen(page, 240);
+    await expect.poll(() => atTop(page)).toEqual([0, 0]);
+    await keyboardMovesScreen(page, 0);
+    await expect.poll(() => atTop(page)).toEqual([0, 0]);
+
+    // Closed with the keyboard up: the header is left where it belongs.
+    await keyboardMovesScreen(page, 240);
+    await page.evaluate(() => document.querySelector('[data-bf-header] .bf-pill').click());
+    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector('[data-bf-header]').getBoundingClientRect().top))).toBe(0);
+  });
+
+  test('the header stays at the top on the RSVP page', async ({ page }) => {
+    await skipIntro(page);
+    await page.goto('/rsvp/');
+    await page.locator('input[name="attending"][value="yes"]').tap();
+    await page.locator('input[name="with_guest"][value="yes"]').tap();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(700);
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(220);
+    expect(await atTop(page)).toEqual([0, 0]);
+  });
 });
