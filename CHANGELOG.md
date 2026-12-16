@@ -5,6 +5,12 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.2] - 2026-12-16
+
+### Fixed
+
+- On a phone, the header stays at the top of the screen the whole time the RSVP form is open.
+
 ## [0.23.1] - 2026-12-16
 
 ### Fixed
