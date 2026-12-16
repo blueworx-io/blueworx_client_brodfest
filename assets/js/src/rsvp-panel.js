@@ -7,6 +7,7 @@
 // to the page the guest came from.
 
 import { initRsvp } from './rsvp.js';
+import { releaseZoom } from './rsvp-phone.js';
 
 const isPlainClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
@@ -138,6 +139,7 @@ export function initRsvpPanel() {
 	}
 
 	function close() {
+		releaseZoom();
 		document.body.classList.remove('is-rsvp-open');
 		document.documentElement.classList.remove('is-rsvp-locked');
 		pill.classList.remove('is-active');

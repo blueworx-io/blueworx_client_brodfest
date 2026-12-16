@@ -43,8 +43,8 @@ test('the partner question and accessibility tick show only once attending is Ye
 });
 
 // Mark's order (Pastel #21, 15 Dec 2026): the question comes straight after the
-// email. No goes straight to SEND; Yes shows dietary, then the partner
-// question.
+// email. No goes straight to SEND; Yes shows dietary and allergies, then the
+// partner question.
 test('the form asks who, then whether they are coming, then the rest', async ({ page }) => {
   await page.goto('/rsvp/');
   const send = page.getByRole('button', { name: 'SEND' });
@@ -62,7 +62,6 @@ test('the form asks who, then whether they are coming, then the rest', async ({ 
 
   await attendingRadio(page, 'yes').check();
   await expect(send).toBeEnabled();
-  await page.locator('#bf-dietary').selectOption('other');
   await below('#bf-email', question, '#bf-dietary', '#bf-allergies', 'input[name="with_guest"]', '.bf-check', '.bf-button--send');
 
   await attendingRadio(page, 'no').check();
@@ -109,10 +108,12 @@ test('every field must be filled in, the partner’s too when they come', async 
     await expect(page.locator(id), id).toHaveAttribute('required', '');
   }
   await attendingRadio(page, 'yes').check();
-  await expect(page.locator('#bf-dietary')).toHaveJSProperty('required', true);
+  for (const id of ['#bf-dietary', '#bf-allergies']) {
+    await expect(page.locator(id), id).toHaveJSProperty('required', true);
+  }
   await expect(partnerRadio(page, 'yes')).toHaveJSProperty('required', true);
   await partnerRadio(page, 'yes').check();
-  for (const id of ['#bf-guest_name', '#bf-guest_phone', '#bf-guest_email', '#bf-guest_dietary']) {
+  for (const id of ['#bf-guest_name', '#bf-guest_phone', '#bf-guest_email', '#bf-guest_dietary', '#bf-guest_allergies']) {
     await expect(page.locator(id), id).toHaveJSProperty('required', true);
   }
 });
@@ -127,50 +128,10 @@ test('an incomplete RSVP is refused with a message', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Please fill in every field');
 });
 
-// Guests with none had to type "None" to get past it (Luke, 16 Dec 2026).
-for (const [who, p] of [['the guest', ''], ['their partner', 'guest_']]) {
-  test(`allergies shows only when ${who} chooses Other, and can be left blank`, async ({ page }) => {
-    await page.goto('/rsvp/');
-    const dietary = page.locator(`#bf-${p}dietary`);
-    const allergies = page.locator(`#bf-${p}allergies`);
-    await attendingRadio(page, 'yes').check();
-    await partnerRadio(page, 'yes').check();
-    await expect(dietary).toBeVisible();
-    await expect(allergies).toBeHidden();
-
-    await dietary.selectOption('other');
-    await expect(allergies).toBeVisible();
-    await expect(allergies).toBeEnabled();
-    await expect(allergies).toHaveJSProperty('required', false);
-
-    // Changing their mind hides it again, and what was typed is not sent.
-    await allergies.fill('Peanuts');
-    await dietary.selectOption('vegan');
-    await expect(allergies).toBeHidden();
-    await expect(allergies).toBeDisabled();
-
-    // Nor does it stay behind when nobody is coming after all.
-    await dietary.selectOption('other');
-    await attendingRadio(page, 'no').check();
-    await expect(allergies).toBeHidden();
-    await expect(allergies).toBeDisabled();
-  });
-}
-
-for (const dietary of ['none', 'other']) {
-  test(`a reply with no allergies is accepted (dietary: ${dietary})`, async ({ page }) => {
-    await page.goto('/rsvp/');
-    await fillInvitee(page, { name: `No Allergies ${Date.now()}`, email: `noallergies-${dietary}${Date.now()}@example.com`, dietary });
-    await comingAlone(page);
-    await page.getByRole('button', { name: 'SEND' }).click();
-    await expect(page.getByRole('status')).toContainText('Thank you for your RSVP');
-  });
-}
-
-test('someone coming who leaves out their dietary choice is refused by the server', async ({ page }) => {
+test('someone coming who leaves out their allergies is refused by the server', async ({ page }) => {
   await page.goto('/rsvp/');
   await page.locator('[data-bf-rsvp]').evaluate((form) => form.setAttribute('novalidate', ''));
-  await fillInvitee(page, { name: `No Dietary ${Date.now()}`, email: 'nodietary@example.com', dietary: '' });
+  await fillInvitee(page, { name: `No Allergies ${Date.now()}`, email: 'noallergies@example.com', allergies: '' });
   await comingAlone(page);
   await page.getByRole('button', { name: 'SEND' }).click();
   await expect(page.getByRole('alert')).toContainText('Please fill in every field');
@@ -226,7 +187,7 @@ const GUESTS = '/wp-admin/users.php?role=brodfest_guest&orderby=registered&order
 
 async function reply(page, { name, email, attending = 'Yes', guest = null }) {
   await page.goto('/rsvp/');
-  await fillInvitee(page, { name, email, attending: attending.toLowerCase(), dietary: 'other', allergies: 'Peanuts' });
+  await fillInvitee(page, { name, email, attending: attending.toLowerCase(), dietary: 'vegetarian', allergies: 'Peanuts' });
   if ('Yes' === attending) {
     await partnerRadio(page, guest ? 'yes' : 'no').check();
     if (guest) {
@@ -234,6 +195,7 @@ async function reply(page, { name, email, attending = 'Yes', guest = null }) {
       await page.locator('#bf-guest_phone').fill('7700 900456');
       await page.locator('#bf-guest_email').fill(guest.email);
       await page.locator('#bf-guest_dietary').selectOption('vegan');
+      await page.locator('#bf-guest_allergies').fill('None');
     }
     await page.locator('input[name="accessibility"]').check();
   }
@@ -292,7 +254,7 @@ test('a reply becomes people in Users, a second reply changes them, and no real 
   await expect(answer('Linked to')).toHaveText(plusOne);
   await expect(answer('Email')).toHaveText(email);
   await expect(answer('Phone')).toHaveText('+44 7700 900123');
-  await expect(answer('Dietary')).toHaveText('Other (tell us under allergies)');
+  await expect(answer('Dietary')).toHaveText('Vegetarian');
   await expect(answer('Allergies')).toHaveText('Peanuts');
   await expect(answer('Accessibility')).toHaveText('Yes');
   await expect(answer('Replied')).not.toHaveText('—');

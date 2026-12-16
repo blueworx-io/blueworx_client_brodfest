@@ -40,7 +40,7 @@ test('the accessibility tick sits closer to the fields above it', async ({ page 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await attendingRadio(page, 'yes').check();
   await page.locator('input[name="with_guest"][value="yes"]').check();
-  const gap = await page.evaluate(() => document.querySelector('.bf-check').getBoundingClientRect().top - document.querySelector('#bf-guest_dietary').getBoundingClientRect().bottom);
+  const gap = await page.evaluate(() => document.querySelector('.bf-check').getBoundingClientRect().top - document.querySelector('#bf-guest_allergies').getBoundingClientRect().bottom);
   // Was 74 on screen (Figma's 99 at three-quarters), then 50 until the whole
   // form came down in size (Mark, 15 Dec 2026).
   expect(gap).toBeGreaterThan(16);

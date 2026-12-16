@@ -29,7 +29,18 @@ import { loginAsAdmin, skipIntro } from './helpers/wp.js';
 // back on; the rows under it are pinned to where they sit without it.
 const ROWS = JSON.parse(readFileSync(new URL('./fixtures/design-geometry.json', import.meta.url), 'utf8'))
   .map((r, row) => ({ ...r, row, figma: r.expect || r.figma }))
-  .filter((r) => !r.sel.includes('bf-calendar'));
+  .filter((r) => !r.sel.includes('bf-calendar'))
+  // RSVP is no longer repeated above its form, which has moved up into the
+  // title's place, and the gap above SEND is halved on phones (Luke, 16 Dec
+  // 2026). In Figma's pixels.
+  .filter((r) => !r.sel.includes('bf-rsvp') || r.node !== 'Title')
+  .map((r) => {
+    const [x, y, w, h] = r.figma;
+    if (r.frame === 'std-rsvp_767' && r.node === 'Page') return { ...r, send: true, figma: [x, y, w, h - 114.75] };
+    if (!r.sel.includes('bf-form')) return r;
+    const send = r.width === 767 && r.sel.includes('bf-button--send');
+    return { ...r, send, figma: [x, y - (r.width === 767 ? 114.75 : 71.5), w, h] };
+  });
 const TOLERANCE = { box: 1, text: 2 };
 
 // The desktop design is drawn at three-quarters of Figma's size (Luke, 6 Nov
@@ -82,8 +93,10 @@ function expected(r, width) {
     return expected({ ...twin, figma: twin.expect || twin.figma }, width);
   }
   if (r.width === 767) {
-    const [x, y, w, h] = V >= 768 ? tablet(r, r.figma) : r.figma;
-    return w >= 760 ? [0, y, V, h] : [x + Math.max(0, (V - 767) / 2), y, w, h];
+    const [x, y, w, height] = V >= 768 ? tablet(r, r.figma) : r.figma;
+    const up = r.send && V < 768 ? 54 : 0;
+    const h = r.node === 'Page' ? height - up : height;
+    return w >= 760 ? [0, y, V, h] : [x + Math.max(0, (V - 767) / 2), y - up, w, h];
   }
   // Worked out in Figma's pixels for the window at full size, then scaled.
   const D = V / SCALE;
@@ -113,12 +126,13 @@ async function open(page, frame, path, mode) {
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   }
   if (frame.includes('rsvp')) {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     // The partner question shows once the guest says they are coming.
     await page.locator('input[name="attending"][value="yes"]').check();
     await page.locator('input[name="with_guest"][value="yes"]').check();
-    // The frames draw the allergies boxes, which show for this choice.
-    await page.locator('#bf-dietary').selectOption('other');
-    await page.locator('#bf-guest_dietary').selectOption('other');
+    // On a phone each answer glides to the middle of the screen; here it goes
+    // straight there, and the page is put back to the top to be measured.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   }
 }
 

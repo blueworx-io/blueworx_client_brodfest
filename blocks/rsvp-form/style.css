@@ -49,7 +49,9 @@ html.is-rsvp-locked {
   from { opacity: 0; transform: translateY(calc(-160 * var(--u))); }
 }
 
-.bf-rsvp__message {
+/* The form, or its message, starts where the title used to be (Luke, 16 Dec
+   2026); a form with a message over it keeps the gap. */
+.bf-rsvp__message + .bf-form {
   margin-top: calc(66 * var(--u));
 }
 
@@ -60,7 +62,7 @@ html.is-rsvp-locked {
 }
 
 .bf-form {
-  margin: calc(66 * var(--u)) auto 0;
+  margin: 0 auto;
   max-width: calc(671 * var(--u));
   display: flex;
   flex-direction: column;
@@ -105,11 +107,6 @@ html.is-rsvp-locked {
   display: flex;
   height: calc(68.2 * var(--u));
   background: var(--bf-field);
-}
-
-/* Allergies, until the dietary choice is "Other" (Luke, 16 Dec 2026). */
-.bf-field[hidden] {
-  display: none;
 }
 
 .bf-field input,
@@ -301,6 +298,13 @@ html.is-rsvp-locked {
   margin-top: calc(108 * var(--u));
 }
 
+/* Half the gap on phones (Luke, 16 Dec 2026). */
+@media (max-width: 767.98px) {
+  .bf-form .bf-button--send {
+    margin-top: calc(54 * var(--u));
+  }
+}
+
 /* Nothing to send until they say whether they are coming. */
 .bf-form .bf-button--send:disabled {
   opacity: 0.4;
@@ -324,13 +328,15 @@ html.is-rsvp-locked {
     padding-top: calc(40 * var(--u));
   }
 
-  .bf-rsvp__message,
   .bf-rsvp__close {
     margin-top: calc(94 * var(--u));
   }
 
-  .bf-form {
+  .bf-rsvp__message + .bf-form {
     margin-top: calc(60 * var(--u));
+  }
+
+  .bf-form {
     max-width: calc(799.3 * var(--u));
   }
 

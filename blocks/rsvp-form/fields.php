@@ -24,9 +24,9 @@ defined( 'ABSPATH' ) || exit;
 function brodfest_print_rsvp_person_fields( $prefix, $part = 'all' ) {
 	$p     = 'guest_' === $prefix ? 'guest_' : '';
 	$guest = 'guest_' === $p;
-	// Every field but allergies is needed (Mark, 12 Nov 2026; Luke, 16 Dec
-	// 2026). The partner's, and what the invitee can eat, are marked as needed
-	// by the page's script, and only while they show.
+	// Every field is needed (Mark, 12 Nov 2026). The partner's, and what the
+	// invitee can eat, are marked as needed by the page's script, and only
+	// while they show.
 	$req = $guest ? '' : ' required';
 	$l   = $guest
 		? array(
@@ -78,8 +78,7 @@ function brodfest_print_rsvp_person_fields( $prefix, $part = 'all' ) {
 			<?php endforeach; ?>
 		</select>
 	</p>
-	<?php // The page's script shows this only for the dietary choice "Other". ?>
-	<p class="bf-field" data-bf-allergies>
+	<p class="bf-field">
 		<label class="sr-only" for="<?php echo esc_attr( $id( 'allergies' ) ); ?>"><?php echo esc_html( $l['allergies'] ); ?></label>
 		<input id="<?php echo esc_attr( $id( 'allergies' ) ); ?>" name="<?php echo esc_attr( $p . 'allergies' ); ?>" type="text" autocomplete="off" placeholder="<?php echo esc_attr( $l['allergies'] ); ?>" maxlength="300" />
 	</p>
