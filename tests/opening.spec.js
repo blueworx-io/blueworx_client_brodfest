@@ -84,6 +84,26 @@ test('the opening waits for Enter', async ({ page }) => {
   await expect(page.locator('[data-bf-enter]')).toBeVisible();
 });
 
+// An iPhone's Safari floats its bottom bar over the page, and a screen fixed to
+// the window stops short of it, so a line of the page showed underneath (Luke,
+// 16 Dec 2026).
+test('nothing of the page shows behind the opening, and all of it is back after Enter', async ({ page }) => {
+  await page.setViewportSize({ width: 767, height: 1400 });
+  await page.goto('/');
+  await expect(page.locator('[data-bf-enter]')).toBeVisible();
+  const behind = ['.bf-header__logo', '.bf-hero', '.bf-footer'];
+  for (const part of behind) {
+    await expect(page.locator(part).first()).toBeHidden();
+  }
+  await page.locator('[data-bf-enter]').click();
+  // Back while the black is still fading, so it fades to the page.
+  expect(await page.locator('.bf-hero').evaluate((el) => getComputedStyle(el).visibility)).toBe('visible');
+  await expect(page.locator('.bf-opening')).toHaveCount(0, { timeout: 2000 });
+  for (const part of behind) {
+    await expect(page.locator(part).first()).toBeVisible();
+  }
+});
+
 test('Enter plays the video with sound, in its place on the page', async ({ page }) => {
   await enter(page);
   await expect.poll(() => videoState(page)).toEqual({ playing: true, muted: false });
