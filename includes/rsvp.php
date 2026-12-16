@@ -73,7 +73,8 @@ function brodfest_rsvp_person( $source, $prefix ) {
 
 /**
  * Whether every one of a person's answers is filled in (Mark, 12 Nov 2026).
- * What they can eat is only asked of someone coming (Mark, 15 Dec 2026).
+ * What they can eat is only asked of someone coming (Mark, 15 Dec 2026), and
+ * allergies can always be left blank (Luke, 16 Dec 2026).
  *
  * @param array<string, string> $person From brodfest_rsvp_person().
  * @param bool                  $coming Whether they are coming.
@@ -83,7 +84,7 @@ function brodfest_rsvp_person_complete( $person, $coming = true ) {
 	$needed = array( 'name', 'phone', 'email' );
 
 	if ( $coming ) {
-		array_push( $needed, 'dietary', 'allergies' );
+		$needed[] = 'dietary';
 	}
 
 	foreach ( $needed as $key ) {
@@ -99,7 +100,7 @@ function brodfest_rsvp_person_complete( $person, $coming = true ) {
  * Turns a posted form into a reply, or null when it is incomplete.
  * Pure, so it can be tested without WordPress saving anything.
  *
- * Every field is needed. The partner question, the partner and the
+ * Every field but allergies is needed. The partner question, the partner and the
  * accessibility tick are only asked of someone who is coming, so a "no"
  * carries none of them (Mark, 12 Nov 2026).
  *

@@ -5,6 +5,13 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0] - 2026-12-16
+
+### Changed
+
+- RSVP asks about allergies only when someone picks "Other" for dietary requirements, and the box can be left blank. The same goes for a partner. This also applies to the Save the Date's RSVP.
+- The Invite's home plays Mark's new square video on phones, with the right words ("Your voyage of discovery begins"). The video box on phones is square again, as in the signed-off design.
+
 ## [0.22.1] - 2026-12-15
 
 ### Fixed

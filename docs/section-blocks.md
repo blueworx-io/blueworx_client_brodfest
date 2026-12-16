@@ -131,9 +131,9 @@ someone rewrote, and every other word, is left alone.
 A venue card's words can hold **double stars** round words to make them bold
 (`brodfest_card_text()`); nothing else in them is markup.
 
-**The Invite's home video.** Mark's two videos (14 Dec 2026) ship in `assets/video/`,
-wide from 768 up and 1080 by 1350 on phones (`brodfest_shipped_videos()`). His files
-are about 70 MB each; the ones here are the same videos at 2 Mbps, about 20 MB, with
+**The Invite's home video.** Mark's two videos (14 and 16 Dec 2026) ship in `assets/video/`,
+wide from 768 up and square on phones (`brodfest_shipped_videos()`). His files
+are about 65 MB each; the ones here are the same videos at 2 Mbps, about 20 MB, with
 the index at the front so they start before they have all arrived. To change one with
 no code, upload it to the Media Library, edit the Invite's Home page, open its Home
 video section and add the wide one with `(min-width: 768px)` under "Shown when the

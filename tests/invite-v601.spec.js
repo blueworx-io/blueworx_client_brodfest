@@ -351,7 +351,8 @@ test.describe('Figma review, 9 Dec', () => {
     expect(await page.locator('.bf-feature').evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   });
 
-  // Mark's own videos for the Invite (Pastel #3, 14 Dec 2026).
+  // Mark's own videos for the Invite (Pastel #3, 14 Dec 2026), with a square one
+  // for phones (Mark, 16 Dec 2026).
   test('the Invite\'s home shows Mark\'s Invite videos, and the phone\'s is not cropped', async ({ page }) => {
     await page.goto('/?brodfest-site=invite');
     await expect(page.locator('.bf-hero__placeholder')).toHaveCount(0);
@@ -359,7 +360,7 @@ test.describe('Figma review, 9 Dec', () => {
     await expect(sources).toHaveCount(2);
     await expect(sources.nth(0)).toHaveAttribute('src', /BF_INVITE_VIDEO_1920X840/);
     await expect(sources.nth(0)).toHaveAttribute('media', '(min-width: 768px)');
-    await expect(sources.nth(1)).toHaveAttribute('src', /BF_INVITE_VIDEO_1080X1350/);
+    await expect(sources.nth(1)).toHaveAttribute('src', /BF_INVITE_VIDEO_1080X1080/);
     for (const source of await sources.all()) {
       const file = await page.request.head(await source.getAttribute('src'));
       expect(file.status()).toBe(200);
@@ -369,8 +370,8 @@ test.describe('Figma review, 9 Dec', () => {
 
     await page.setViewportSize({ width: 767, height: 1080 });
     const box = await page.locator('.bf-hero').boundingBox();
-    expect(box.height / box.width).toBeCloseTo(1350 / 1080, 2);
-    // The Save the Date's phone video is square, and stays so.
+    expect(box.height / box.width).toBeCloseTo(1, 2);
+    // The Save the Date has its own, also square.
     await page.goto('/?brodfest-site=save-the-date');
     await expect(page.locator('.bf-hero__video source').nth(1)).toHaveAttribute('src', /BF_SAVE_THE_DATE_1080X1080/);
     const std = await page.locator('.bf-hero').boundingBox();

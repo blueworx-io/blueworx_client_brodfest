@@ -107,6 +107,11 @@ html.is-rsvp-locked {
   background: var(--bf-field);
 }
 
+/* Allergies, until the dietary choice is "Other" (Luke, 16 Dec 2026). */
+.bf-field[hidden] {
+  display: none;
+}
+
 .bf-field input,
 .bf-field select {
   flex: 1;

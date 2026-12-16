@@ -116,6 +116,9 @@ async function open(page, frame, path, mode) {
     // The partner question shows once the guest says they are coming.
     await page.locator('input[name="attending"][value="yes"]').check();
     await page.locator('input[name="with_guest"][value="yes"]').check();
+    // The frames draw the allergies boxes, which show for this choice.
+    await page.locator('#bf-dietary').selectOption('other');
+    await page.locator('#bf-guest_dietary').selectOption('other');
   }
 }
 

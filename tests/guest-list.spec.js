@@ -32,9 +32,13 @@ function parseCsv(text) {
 test('Allergies asks for details, for the guest and the partner', async ({ page }) => {
   await skipIntro(page);
   await page.goto('/rsvp/');
-  await expect(page.locator('#bf-allergies')).toHaveAttribute('placeholder', 'Allergies (Please type details)');
   await attendingRadio(page, 'yes').check();
+  await page.locator('#bf-dietary').selectOption('other');
+  await expect(page.locator('#bf-allergies')).toBeVisible();
+  await expect(page.locator('#bf-allergies')).toHaveAttribute('placeholder', 'Allergies (Please type details)');
   await partnerRadio(page, 'yes').check();
+  await page.locator('#bf-guest_dietary').selectOption('other');
+  await expect(page.locator('#bf-guest_allergies')).toBeVisible();
   await expect(page.locator('#bf-guest_allergies')).toHaveAttribute('placeholder', 'Partner’s allergies (Please type details)');
 });
 
@@ -44,13 +48,13 @@ test('the guest list downloads with Mark’s columns, partner on the same row', 
   const visitor = await (await browser.newContext({ baseURL: test.info().project.use.baseURL })).newPage();
   await skipIntro(visitor);
   await visitor.goto('/rsvp/');
-  await fillInvitee(visitor, { name: `Ada List${stamp}`, email: `list${stamp}@example.com`, dietary: 'vegan', allergies: 'Peanuts' });
+  await fillInvitee(visitor, { name: `Ada List${stamp}`, email: `list${stamp}@example.com`, dietary: 'other', allergies: 'Peanuts' });
   await attendingRadio(visitor, 'yes').check();
   await partnerRadio(visitor, 'yes').check();
   await visitor.locator('#bf-guest_name').fill(`Bob Partner${stamp}`);
   await visitor.locator('#bf-guest_phone').fill('7700 900456');
   await visitor.locator('#bf-guest_email').fill(`partner${stamp}@example.com`);
-  await visitor.locator('#bf-guest_dietary').selectOption('vegetarian');
+  await visitor.locator('#bf-guest_dietary').selectOption('other');
   await visitor.locator('#bf-guest_allergies').fill('=1+1');
   await visitor.locator('input[name="accessibility"]').check();
   await visitor.getByRole('button', { name: 'SEND' }).click();
@@ -72,8 +76,8 @@ test('the guest list downloads with Mark’s columns, partner on the same row', 
   expect(rows.filter((r) => r[1] === 'Bob')).toHaveLength(0);
   const row = rows.find((r) => r[4] === `list${stamp}@example.com`);
   expect(row).toEqual([
-    'Yes', 'Ada', `List${stamp}`, '+44 7700 900123', `list${stamp}@example.com`, 'Vegan', 'Peanuts', 'Yes',
-    'Yes', 'Bob', `Partner${stamp}`, '+44 7700 900456', `partner${stamp}@example.com`, 'Vegetarian',
+    'Yes', 'Ada', `List${stamp}`, '+44 7700 900123', `list${stamp}@example.com`, 'Other (tell us under allergies)', 'Peanuts', 'Yes',
+    'Yes', 'Bob', `Partner${stamp}`, '+44 7700 900456', `partner${stamp}@example.com`, 'Other (tell us under allergies)',
     // Typed like a formula, kept as text.
     "'=1+1",
     '', '', '', '',
